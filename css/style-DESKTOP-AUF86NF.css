@@ -1,0 +1,808 @@
+
+/* TheraX / Qcare Vanilla CSS - Brand Colors from Logo */
+:root{
+  --primary:#0E3B54;
+  --primary-dark:#08283B;
+  --primary-light:#EBF3F7;
+  --accent-lime:#A2CF27;
+  --accent-lime-hover:#8FB922;
+  --accent-lime-light:#F2F9DE;
+  --accent-lime-dark:#55780D;
+  --teal:#0E3B54;
+  --teal-dark:#08283B;
+  --be:#FFFBF5;
+  --be2:#F5EFE6;
+  --charcoal:#1E293B;
+  --soft-shadow:0 8px 30px rgba(14,59,84,0.08);
+  --soft-shadow-lg:0 20px 60px rgba(14,59,84,0.14);
+}
+*{box-sizing:border-box}
+body{font-family: 'Be Vietnam Pro', Inter, system-ui, -apple-system, sans-serif; background:var(--be); color:var(--charcoal); margin:0; overflow-x:hidden}
+.soft-shadow{box-shadow:var(--soft-shadow)}
+.soft-shadow-lg{box-shadow:var(--soft-shadow-lg)}
+.card-lift{transition:transform .35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .35s cubic-bezier(0.16, 1, 0.3, 1), border-color .35s ease}
+.card-lift:hover{transform:translateY(-6px); box-shadow:var(--soft-shadow-lg)}
+
+/* Navigation Links Modern Hover Effect */
+.gx-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 1280px) {
+  .gx-nav-link {
+    font-size: 13.5px;
+    padding: 6px 10px;
+    gap: 6px;
+  }
+}
+
+.gx-nav-link:hover,
+.gx-nav-link.active {
+  color: #0E3B54;
+  /*background-color: #F2F9DE;*/
+  transform: translateY(-1px);
+}
+
+.gx-nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 10px;
+  right: 10px;
+  height: 2px;
+  background-color: #A2CF27;
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gx-nav-link:hover::after,
+.gx-nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* Method / Phuong phap cards smooth hover */
+.method-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 24px;
+  border: 1px solid #F5EFE6;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.35s ease, 
+              background-color 0.35s ease;
+  cursor: pointer;
+  overflow: hidden;
+  will-change: transform, box-shadow;
+}
+
+.method-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: transparent;
+  transition: background 0.35s ease;
+  border-radius: 24px 24px 0 0;
+}
+
+.method-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 35px -10px rgba(14, 59, 84, 0.12), 0 10px 20px -5px rgba(14, 59, 84, 0.08);
+}
+
+.method-card .method-icon {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              box-shadow 0.35s ease, 
+              background-color 0.35s ease;
+  will-change: transform;
+}
+
+.method-card:hover .method-icon {
+  transform: scale(1.14) rotate(-5deg);
+}
+
+.method-card .method-title {
+  transition: color 0.3s ease;
+}
+
+/* Card 1: Logo Navy Theme */
+.method-card.theme-teal:hover {
+  border-color: rgba(14, 59, 84, 0.35);
+  box-shadow: 0 22px 40px -12px rgba(14, 59, 84, 0.18), 0 8px 20px -6px rgba(14, 59, 84, 0.08);
+}
+.method-card.theme-teal::before { background: #0E3B54; opacity: 0; }
+.method-card.theme-teal:hover::before { opacity: 1; }
+.method-card.theme-teal:hover .method-title { color: #0E3B54; }
+.method-card.theme-teal:hover .method-icon { box-shadow: 0 8px 20px rgba(14, 59, 84, 0.25); }
+
+/* Card 2: Orange Theme */
+.method-card.theme-orange:hover {
+  border-color: rgba(234, 88, 12, 0.35);
+  box-shadow: 0 22px 40px -12px rgba(234, 88, 12, 0.16), 0 8px 20px -6px rgba(30, 41, 59, 0.06);
+}
+.method-card.theme-orange::before { background: #EA580C; opacity: 0; }
+.method-card.theme-orange:hover::before { opacity: 1; }
+.method-card.theme-orange:hover .method-title { color: #C2410C; }
+.method-card.theme-orange:hover .method-icon { box-shadow: 0 8px 20px rgba(234, 88, 12, 0.25); }
+
+/* Card 3: Green Theme */
+.method-card.theme-green:hover {
+  border-color: rgba(22, 163, 74, 0.35);
+  box-shadow: 0 22px 40px -12px rgba(22, 163, 74, 0.16), 0 8px 20px -6px rgba(30, 41, 59, 0.06);
+}
+.method-card.theme-green::before { background: #16A34A; opacity: 0; }
+.method-card.theme-green:hover::before { opacity: 1; }
+.method-card.theme-green:hover .method-title { color: #15803D; }
+.method-card.theme-green:hover .method-icon { box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25); }
+
+/* Card 4: Gold/Yellow Theme */
+.method-card.theme-gold:hover {
+  border-color: rgba(202, 138, 4, 0.35);
+  box-shadow: 0 22px 40px -12px rgba(202, 138, 4, 0.16), 0 8px 20px -6px rgba(30, 41, 59, 0.06);
+}
+.method-card.theme-gold::before { background: #CA8A04; opacity: 0; }
+.method-card.theme-gold:hover::before { opacity: 1; }
+.method-card.theme-gold:hover .method-title { color: #A16207; }
+.method-card.theme-gold:hover .method-icon { box-shadow: 0 8px 20px rgba(202, 138, 4, 0.25); }
+
+/* Scroll Progress */
+#scroll-progress{position:fixed; top:0; left:0; height:3px; background:var(--accent-lime); width:0; z-index:9999; transition:width .1s linear}
+
+/* Reveal Animations */
+.reveal{opacity:0; transform:translateY(40px); transition:opacity .7s ease, transform .7s ease}
+.reveal.in-view{opacity:1; transform:translateY(0)}
+.stagger-item{opacity:0; transform:translateY(30px); transition:opacity .6s ease, transform .6s ease}
+.stagger-item.in-view{opacity:1; transform:translateY(0)}
+.scale-reveal{opacity:0; transform:scale(.95); transition:opacity .6s ease, transform .6s ease}
+.scale-reveal.in-view{opacity:1; transform:scale(1)}
+
+/* Timeline line */
+.timeline-line{position:absolute; left:20px; top:0; bottom:0; width:2px; background:#E8DDD0; overflow:hidden}
+@media(min-width:768px){
+  .timeline-line{left:24px}
+}
+.timeline-progress{position:absolute; left:0; top:0; width:100%; background:var(--accent-lime); height:0; transition:height .2s linear}
+
+/* Floating Contact Widget & Scroll To Top */
+.gx-floating-contact {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.gx-floating-contact * {
+  pointer-events: auto;
+}
+
+/* Nút scroll top phía trên icon liên hệ */
+.gx-btn-scroll-top {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0E3B54;
+  border: 1px solid rgba(14, 59, 84, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(14, 59, 84, 0.12);
+  margin-bottom: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.85);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gx-btn-scroll-top.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+.gx-btn-scroll-top:hover {
+  background: #0E3B54;
+  color: #ffffff;
+  border-color: #0E3B54;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 18px rgba(14, 59, 84, 0.22);
+}
+
+/* Nút Icon liên hệ chính (Người đeo tai nghe) */
+.gx-contact-toggle {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #A2CF27 0%, #8FB922 100%);
+  color: #0E3B54;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(162, 207, 39, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  z-index: 10;
+}
+.gx-contact-toggle:hover {
+  transform: scale(1.08);
+  box-shadow: 0 10px 28px rgba(162, 207, 39, 0.6);
+}
+.gx-contact-toggle:active {
+  transform: scale(0.95);
+}
+
+/* Icon rotation and morph */
+.gx-contact-icon-inner {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gx-icon-headset,
+.gx-icon-close {
+  position: absolute;
+  font-size: 24px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+}
+.gx-icon-headset {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+.gx-icon-close {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+  font-size: 26px;
+}
+.gx-floating-contact.open .gx-icon-headset {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+.gx-floating-contact.open .gx-icon-close {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+/* Pulse waves when closed */
+.gx-pulse-wave,
+.gx-pulse-wave-2 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #A2CF27;
+  opacity: 0.6;
+  z-index: -1;
+  pointer-events: none;
+  animation: gxPulse 2.4s infinite cubic-bezier(0.25, 1, 0.5, 1);
+}
+.gx-pulse-wave-2 {
+  animation-delay: 1.2s;
+}
+.gx-floating-contact.open .gx-pulse-wave,
+.gx-floating-contact.open .gx-pulse-wave-2 {
+  animation: none;
+  opacity: 0;
+}
+@keyframes gxPulse {
+  0% { transform: scale(1); opacity: 0.65; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* Droplet container & items (Hiệu ứng giọt nước) */
+.gx-droplet-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+  pointer-events: none;
+}
+.gx-floating-contact.open .gx-droplet-container {
+  pointer-events: auto;
+}
+
+.gx-droplet-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(24px) scale(0.4);
+  transform-origin: bottom right;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  pointer-events: none;
+}
+.gx-floating-contact.open .gx-droplet-item {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* Staggered Droplet Animation Delays */
+.gx-floating-contact.open .gx-droplet-item:nth-last-child(1) {
+  transition-delay: 0.04s;
+}
+.gx-floating-contact.open .gx-droplet-item:nth-last-child(2) {
+  transition-delay: 0.1s;
+}
+.gx-floating-contact.open .gx-droplet-item:nth-last-child(3) {
+  transition-delay: 0.16s;
+}
+
+/* Reverse delays when closing */
+.gx-droplet-item:nth-last-child(1) { transition-delay: 0.12s; }
+.gx-droplet-item:nth-last-child(2) { transition-delay: 0.06s; }
+.gx-droplet-item:nth-last-child(3) { transition-delay: 0s; }
+
+/* Droplet bubble (giọt nước tròn nổi bật với bóng đổ & gradient) */
+.gx-droplet-bubble {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.gx-droplet-item:hover .gx-droplet-bubble {
+  transform: scale(1.12);
+}
+
+/* Ánh bóng giọt nước */
+.gx-droplet-bubble::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  width: 14px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+
+/* 1. Hotline */
+.gx-item-hotline .gx-droplet-bubble {
+  background: linear-gradient(135deg, #FF453A 0%, #D70015 100%);
+  box-shadow: 0 6px 20px rgba(215, 0, 21, 0.35);
+}
+.gx-item-hotline:hover .gx-droplet-bubble {
+  box-shadow: 0 8px 24px rgba(215, 0, 21, 0.55);
+}
+.gx-item-hotline:hover .gx-droplet-bubble i {
+  animation: gxPhoneRing 0.5s ease-in-out infinite alternate;
+}
+@keyframes gxPhoneRing {
+  0% { transform: rotate(-12deg); }
+  100% { transform: rotate(12deg); }
+}
+
+/* 2. Zalo */
+.gx-item-zalo .gx-droplet-bubble {
+  background: linear-gradient(135deg, #0084FF 0%, #0052CC 100%);
+  box-shadow: 0 6px 20px rgba(0, 104, 255, 0.35);
+}
+.gx-item-zalo:hover .gx-droplet-bubble {
+  box-shadow: 0 8px 24px rgba(0, 104, 255, 0.55);
+}
+.gx-zalo-svg {
+  display: block;
+}
+
+/* 3. Email */
+.gx-item-email .gx-droplet-bubble {
+  background: linear-gradient(135deg, #0E3B54 0%, #164E63 100%);
+  box-shadow: 0 6px 20px rgba(14, 59, 84, 0.35);
+}
+.gx-item-email:hover .gx-droplet-bubble {
+  box-shadow: 0 8px 24px rgba(14, 59, 84, 0.55);
+}
+
+/* Droplet labels (Nhãn kế bên giọt nước) */
+.gx-droplet-label {
+  padding: 6px 14px;
+  background: #ffffff;
+  color: #0E3B54;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(14, 59, 84, 0.12);
+  border: 1px solid rgba(14, 59, 84, 0.08);
+  white-space: nowrap;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+.gx-droplet-item:hover .gx-droplet-label {
+  color: #A2CF27;
+  transform: translateX(-3px);
+  box-shadow: 0 6px 18px rgba(14, 59, 84, 0.18);
+}
+
+@media (max-width: 640px) {
+  .gx-floating-contact {
+    bottom: 18px;
+    right: 18px;
+  }
+  .gx-contact-toggle {
+    width: 52px;
+    height: 52px;
+  }
+  .gx-contact-toggle .gx-icon-headset {
+    font-size: 22px;
+  }
+  .gx-btn-scroll-top {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .gx-droplet-bubble {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+  .gx-droplet-label {
+    font-size: 12px;
+    padding: 5px 12px;
+  }
+}
+
+/* Calculator range */
+input[type=range]{accent-color:var(--accent-lime)}
+
+/* Pricing Cards & Package Badges */
+.package-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #F5EFE6;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease;
+}
+.package-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 24px 45px -12px rgba(14, 59, 84, 0.16);
+  border-color: rgba(162, 207, 39, 0.5);
+}
+.package-card.popular {
+  border: 2px solid #A2CF27;
+  box-shadow: 0 16px 36px -10px rgba(162, 207, 39, 0.25);
+}
+.package-badge-popular {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #A2CF27;
+  color: #0E3B54;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 4px 14px;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(162, 207, 39, 0.4);
+  border: 1px solid #8FB922;
+}
+
+/* Calculator interactive boxes */
+.calc-pill {
+  transition: all 0.25s ease;
+}
+.calc-pill:hover, .calc-pill.active {
+  background-color: #A2CF27;
+  color: #0E3B54;
+  border-color: #A2CF27;
+  font-weight: 700;
+}
+
+/* Accordion FAQ */
+.faq-item details summary {
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.2s ease;
+}
+.faq-item details summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item details[open] summary .faq-icon {
+  transform: rotate(180deg);
+}
+.faq-icon {
+  transition: transform 0.3s ease;
+}
+
+/* Custom Popup Modal & Toast Notifications */
+.gx-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s;
+}
+.gx-modal-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+}
+.gx-modal-card {
+  background: #ffffff;
+  border-radius: 28px;
+  max-width: 480px;
+  width: 100%;
+  padding: 28px 24px;
+  box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(245, 239, 230, 0.8);
+  transform: scale(0.92) translateY(12px);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.gx-modal-backdrop.active .gx-modal-card {
+  transform: scale(1) translateY(0);
+}
+.gx-modal-icon-wrap {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  position: relative;
+}
+.gx-modal-icon-wrap.success {
+  background: #F2F9DE;
+  color: #55780D;
+  box-shadow: 0 0 0 8px rgba(162, 207, 39, 0.15);
+}
+.gx-modal-icon-wrap.warning {
+  background: #FEFCE8;
+  color: #D97706;
+  box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.12);
+}
+.gx-modal-icon-wrap.error {
+  background: #FFF1F2;
+  color: #E11D48;
+  box-shadow: 0 0 0 8px rgba(225, 29, 72, 0.12);
+}
+.gx-modal-icon-wrap.info {
+  background: #EFF6FF;
+  color: #2563EB;
+  box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.12);
+}
+.gx-modal-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0F172A;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.gx-modal-message {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.gx-modal-info-box {
+  background: #FFFBF5;
+  border: 1px solid #F5EFE6;
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  text-align: left;
+  font-size: 13px;
+}
+.gx-modal-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+}
+.gx-modal-btn.primary {
+  background: #A2CF27;
+  color: #0E3B54;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(162, 207, 39, 0.4);
+}
+.gx-modal-btn.primary:hover {
+  background: #8FB922;
+  transform: translateY(-1px);
+}
+
+/* Toast Notification */
+#gx-toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  max-width: 90vw;
+}
+.gx-toast {
+  pointer-events: auto;
+  background: #ffffff;
+  color: #0F172A;
+  padding: 14px 20px;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.15), 0 0 0 1px rgba(245, 239, 230, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  transform: translateX(120%);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s;
+  min-width: 280px;
+  max-width: 420px;
+}
+.gx-toast.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+.gx-toast.success {
+  border-left: 4px solid #A2CF27;
+}
+.gx-toast.warning {
+  border-left: 4px solid #F59E0B;
+}
+.gx-toast.error {
+  border-left: 4px solid #EF4444;
+}
+
+/* Responsive */
+@media(max-width:768px){
+  #chat-widget{bottom:16px; right:16px; left:16px; align-items:stretch}
+  .chat-window{width:100%; height:75vh; max-height:550px}
+  .hero-grid{grid-template-columns:1fr !important}
+  .gx-modal-card{padding:22px 18px}
+  .fasttrack-modal-card{max-height:95vh; border-radius:22px}
+  #gx-toast-container{top:12px; right:12px; left:12px}
+  .gx-toast{min-width:auto; width:100%}
+}
+
+/* Fast Track Modal CSS */
+.fasttrack-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  animation: ftFadeIn 0.25s ease-out;
+}
+@keyframes ftFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fasttrack-modal-card {
+  background: #ffffff;
+  border-radius: 28px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.4), 0 0 0 1px rgba(245, 239, 230, 0.8);
+  overflow: hidden;
+  animation: ftSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes ftSlideUp {
+  from { transform: translateY(20px) scale(0.96); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.fasttrack-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.fasttrack-scroll::-webkit-scrollbar-track {
+  background: #F8FAF2;
+}
+.fasttrack-scroll::-webkit-scrollbar-thumb {
+  background: #D5E7A8;
+  border-radius: 999px;
+}
+.fasttrack-scroll::-webkit-scrollbar-thumb:hover {
+  background: #A2CF27;
+}
+.ft-checkbox-card:has(input:checked) {
+  border-color: #A2CF27;
+  background-color: #F7FBEA;
+  color: #0E3B54;
+  font-weight: 600;
+}
+
+/* Fix Form Đặt lịch khám CHECK Bác sĩ (#dang-ky) Responsive Mobile */
+#dang-ky form {
+  width: 100% !important;
+  max-width: 500px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+#dang-ky input,
+#dang-ky select,
+#dang-ky button {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#dang-ky select {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  #dang-ky select {
+    font-size: 13px !important;
+    padding-left: 14px !important;
+    padding-right: 28px !important;
+  }
+  #dang-ky input {
+    font-size: 13px !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+}
+
+
