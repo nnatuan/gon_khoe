@@ -61,6 +61,7 @@
     font-weight: 600;
     font-size: 13px;
     vertical-align: middle !important;
+    white-space: nowrap;
 }
 .table-orders td {
     vertical-align: middle !important;
@@ -197,40 +198,40 @@
               </div>
             </div>
 
-            <!-- Nút thao tác hàng loạt -->
-            <div style="margin-bottom:15px;display:flex;align-items:center;justify-content:space-between;">
+            <!-- Nút thao tác hàng loạt & thông tin kết quả -->
+            <div style="margin-bottom:15px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div style="color:#666;font-size:13px;">
+                <i class="fa fa-info-circle text-info"></i> Tìm thấy <strong><?php echo number_format($total_row); ?></strong> đơn hàng (Trang <?php echo $txt_current_page; ?> / <?php echo max(1, $txt_total_page); ?>)
+              </div>
               <div>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelected();">
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelected();" style="margin:0;">
                   <i class="fa fa-trash"></i> Xóa các đơn đã chọn
                 </button>
-              </div>
-              <div style="color:#666;font-size:13px;">
-                Tìm thấy <strong><?php echo number_format($total_row); ?></strong> đơn hàng (Trang <?php echo $txt_current_page; ?> / <?php echo max(1, $txt_total_page); ?>)
               </div>
             </div>
 
             <input type="hidden" name="hidden_button" id="hidden_button" value="" />
 
-            <!-- Bảng dữ liệu -->
-            <div class="table-responsive">
-              <table class="table table-striped table-bordered table-orders" style="width:100%;">
+            <!-- Bảng dữ liệu có scroll ngang -->
+            <div class="table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px;border:1px solid #e5e7eb;">
+              <table class="table table-striped table-bordered table-orders" style="width:100%;min-width:1420px;margin-bottom:0;">
                 <thead>
                   <tr>
-                    <th style="width:40px;text-align:center;">
+                    <th style="width:40px;min-width:40px;text-align:center;">
                       <input type="checkbox" id="chk_all" onclick="toggleSelectAll(this);" />
                     </th>
-                    <th style="width:40px;text-align:center;">#</th>
-                    <th style="width:110px;">Mã đơn</th>
-                    <th style="width:130px;">Ngày lập</th>
-                    <th>Khách hàng</th>
-                    <th style="width:110px;">Số ĐT</th>
-                    <th style="width:140px;">Chi nhánh</th>
-                    <th style="width:110px;text-align:right;">Tổng tiền</th>
-                    <th style="width:90px;text-align:right;">Giảm giá</th>
-                    <th style="width:120px;text-align:right;">Thực thu</th>
-                    <th style="width:140px;">Thanh toán</th>
-                    <th style="width:95px;text-align:center;">Trạng thái</th>
-                    <th style="width:70px;text-align:center;">Thao tác</th>
+                    <th style="width:45px;min-width:45px;text-align:center;">#</th>
+                    <th style="width:120px;min-width:120px;">Mã đơn</th>
+                    <th style="width:130px;min-width:130px;">Ngày lập</th>
+                    <th style="min-width:220px;">Khách hàng</th>
+                    <th style="width:110px;min-width:110px;">Số ĐT</th>
+                    <th style="width:150px;min-width:150px;">Chi nhánh</th>
+                    <th style="width:120px;min-width:120px;text-align:right;">Tổng tiền</th>
+                    <th style="width:110px;min-width:110px;text-align:right;">Giảm giá</th>
+                    <th style="width:125px;min-width:125px;text-align:right;">Thực thu</th>
+                    <th style="width:170px;min-width:170px;">Thanh toán</th>
+                    <th style="width:110px;min-width:110px;text-align:center;">Trạng thái</th>
+                    <th style="width:90px;min-width:90px;text-align:center;">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -244,12 +245,12 @@
                         <input type="checkbox" name="chk[]" value="<?php echo $row['nid']; ?>" class="chk_item" />
                       </td>
                       <td style="text-align:center;color:#888;"><?php echo $idx++; ?></td>
-                      <td>
+                      <td style="white-space:nowrap;">
                         <a href="<?php echo base_url(); ?>index.php/do_order/f_edit/<?php echo $row['nid']; ?>" style="font-weight:bold;color:#1e40af;">
                           <?php echo htmlspecialchars($row['ccode']); ?>
                         </a>
                       </td>
-                      <td style="font-size:12px;color:#555;">
+                      <td style="font-size:12px;color:#555;white-space:nowrap;">
                         <?php echo !empty($row['dorder_date']) ? date('d/m/Y H:i', strtotime($row['dorder_date'])) : ''; ?>
                       </td>
                       <td>
@@ -258,20 +259,20 @@
                           <br><span style="font-size:11px;color:#6b7280;"><i class="fa fa-id-card-o"></i> <?php echo htmlspecialchars($row['cmember_code']); ?></span>
                         <?php endif; ?>
                       </td>
-                      <td style="font-size:12px;"><?php echo htmlspecialchars($row['cphone']); ?></td>
+                      <td style="font-size:12px;white-space:nowrap;"><?php echo htmlspecialchars($row['cphone']); ?></td>
                       <td>
                         <span style="font-size:12px;font-weight:500;color:#374151;">
                           <?php echo htmlspecialchars($row['cbranch']); ?>
                         </span>
                       </td>
-                      <td style="text-align:right;color:#6b7280;">
-                        <?php echo number_format($row['ftotal_price']); ?> đ
+                      <td style="text-align:right;color:#6b7280;white-space:nowrap;">
+                        <?php echo number_format($row['ftotal_price']); ?>&nbsp;đ
                       </td>
-                      <td style="text-align:right;color:#d97706;">
-                        <?php if($row['fdiscount'] > 0) echo '-' . number_format($row['fdiscount']) . ' đ'; else echo '0 đ'; ?>
+                      <td style="text-align:right;color:#d97706;white-space:nowrap;">
+                        <?php if($row['fdiscount'] > 0) echo '-' . number_format($row['fdiscount']) . '&nbsp;đ'; else echo '0&nbsp;đ'; ?>
                       </td>
-                      <td style="text-align:right;font-weight:bold;color:#059669;font-size:14px;">
-                        <?php echo number_format($row['ftotal_amount']); ?> đ
+                      <td style="text-align:right;font-weight:bold;color:#059669;font-size:14px;white-space:nowrap;">
+                        <?php echo number_format($row['ftotal_amount']); ?>&nbsp;đ
                       </td>
                       <td>
                         <?php 
@@ -296,20 +297,22 @@
                           }
                         ?>
                       </td>
-                      <td style="text-align:center;">
+                      <td style="text-align:center;white-space:nowrap;">
                         <?php if ($row['nstatus'] == 1): ?>
                           <span class="badge-status badge-status-completed"><i class="fa fa-check"></i> Hoàn tất</span>
                         <?php else: ?>
                           <span class="badge-status badge-status-pending"><i class="fa fa-clock-o"></i> Tạm hoãn</span>
                         <?php endif; ?>
                       </td>
-                      <td style="text-align:center;">
-                        <a href="<?php echo base_url(); ?>index.php/do_order/f_edit/<?php echo $row['nid']; ?>" class="btn btn-info btn-xs" title="Xem chi tiết">
-                          <i class="fa fa-eye"></i>
-                        </a>
-                        <a href="javascript:void(0);" onclick="confirmDeleteOne(<?php echo $row['nid']; ?>);" class="btn btn-danger btn-xs" title="Xóa đơn">
-                          <i class="fa fa-trash"></i>
-                        </a>
+                      <td style="text-align:center;white-space:nowrap;">
+                        <div style="display:inline-flex;align-items:center;justify-content:center;gap:4px;">
+                          <a href="<?php echo base_url(); ?>index.php/do_order/f_edit/<?php echo $row['nid']; ?>" class="btn btn-info btn-xs" style="margin:0;padding:3px 7px;" title="Chỉnh sửa / Chi tiết">
+                            <i class="fa fa-pencil"></i>
+                          </a>
+                          <a href="javascript:void(0);" onclick="confirmDeleteOne(<?php echo $row['nid']; ?>);" class="btn btn-danger btn-xs" style="margin:0;padding:3px 7px;" title="Xóa đơn">
+                            <i class="fa fa-trash"></i>
+                          </a>
+                        </div>
                       </td>
                     </tr>
                     <?php endforeach; ?>

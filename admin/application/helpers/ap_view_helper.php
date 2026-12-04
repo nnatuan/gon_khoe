@@ -486,14 +486,18 @@ function Vmateria_product()
 	return $str;
 }
 
-function Vcat_product()
+function Vcat_package()
 {
+	$CI =& get_instance();
+	$CI->load->database();
+	$tbl = Fget_ap_table('tcat_package');
+	$field = $CI->db->field_exists('ccat_package', $tbl) ? 'a.ccat_package' : 'a.ccat_products';
+
 	$str=' (SELECT ';
 	$str.=' a.nid					as nid ,';
 	$str.=' a.ccode					as ccode,';
-	$str.=' a.ccat_products			as ccat_products,';
-	$str.=' c.nid					as nid_material_products,';
-	$str.=' c.cmaterial_products	as cmaterial_products,';
+	$str.=' ' . $field . '			as ccat_package,';
+	$str.=' ' . $field . '			as ccat_products,';
 	$str.=' a.cimage				as cimage,';
 	$str.=' a.ctag					as ctag,';
 	$str.=' a.cnote					as cnote,';
@@ -504,8 +508,76 @@ function Vcat_product()
 	$str.=' a.ddate01				as ddate01 ,';
 	$str.=' a.ddate02				as ddate02 ';
 	
-	$str.=' FROM ' . Fget_ap_table('tcat_products') . ' as a ';
-	$str.=' LEFT JOIN ' . Fget_ap_table('tmaterial_products') . ' as c ON a.nid_material_products = c.nid ';
+	$str.=' FROM ' . $tbl . ' as a ';
+	$str.=' WHERE a.nid is not null ';
+	$str.=' ) ';
+	$str.=' as view ';
+	return $str;
+}
+
+function Vpackage()
+{
+	$CI =& get_instance();
+	$CI->load->database();
+	$tbl_pkg = Fget_ap_table('tpackage');
+	$tbl_cat = Fget_ap_table('tcat_package');
+	
+	$field_pkg = $CI->db->field_exists('cpackage', $tbl_pkg) ? 'a.cpackage' : 'a.cproducts';
+	$field_cat_fk = $CI->db->field_exists('nid_cat_package', $tbl_pkg) ? 'a.nid_cat_package' : 'a.nid_cat_products';
+	$field_cat_name = $CI->db->field_exists('ccat_package', $tbl_cat) ? 'b.ccat_package' : 'b.ccat_products';
+
+	$str=' (SELECT ';
+	$str.=' a.nid					as nid ,';
+	$str.=' a.ccode					as ccode,';
+	$str.=' ' . $field_pkg . '		as cpackage,';
+	$str.=' ' . $field_pkg . '		as cproducts,';
+	
+	$str.=' ' . $field_cat_fk . '	as nid_cat_package,';
+	$str.=' ' . $field_cat_fk . '	as nid_cat_products,';
+	$str.=' ' . $field_cat_name . '	as ccat_package,';
+	$str.=' ' . $field_cat_name . '	as ccat_products,';
+	
+	$str.=' a.cimage				as cimage,';
+	$str.=' a.cimage_resize			as cimage_resize,';
+	$str.=' a.fprice				as fprice,';
+	$str.=' a.fprice_sale			as fprice_sale,';
+	$str.=' a.cdescription			as cdescription,';
+	$str.=' a.cdetail				as cdetail,';
+	$str.=' a.ctag					as ctag,';
+	$str.=' a.nstatus				as nstatus,';
+	$str.=' a.ncheck				as ncheck,';
+	$str.=' a.nhome					as nhome,';	
+	$str.=' a.cindex				as cindex,';
+	$str.=' a.niduser01				as niduser01 ,';
+	$str.=' a.niduser02				as niduser02 ,';
+	$str.=' a.ddate01				as ddate01 ,';
+	$str.=' a.ddate02				as ddate02 ';
+	
+	$str.=' FROM ' . $tbl_pkg . ' as a ';
+	$str.=' LEFT JOIN ' . $tbl_cat . ' as b ON ' . $field_cat_fk . ' = b.nid ';
+	$str.=' WHERE a.nid is not null ';
+	$str.=' ) ';
+	$str.=' as view ';
+	return $str;
+}
+
+function Vcat_product()
+{
+	$CI =& get_instance();
+	$CI->load->database();
+	$tbl = Fget_ap_table('tcat_product');
+	if (!$CI->db->table_exists($tbl)) {
+		$tbl = Fget_ap_table('tcat_products');
+	}
+
+	$str=' (SELECT ';
+	$str.=' a.nid					as nid ,';
+	$str.=' a.ccode					as ccode,';
+	$str.=' a.ccat_products			as ccat_products,';
+	$str.=' a.nstatus				as nstatus,';	
+	$str.=' a.ddate01				as ddate01 ,';
+	$str.=' a.cnote					as cnote ';
+	$str.=' FROM ' . $tbl . ' as a ';
 	$str.=' WHERE a.nid is not null ';
 	$str.=' ) ';
 	$str.=' as view ';
@@ -514,46 +586,27 @@ function Vcat_product()
 
 function Vproduct()
 {
+	$CI =& get_instance();
+	$CI->load->database();
+	$tbl_prod = Fget_ap_table('tproducts');
+	$tbl_cat = Fget_ap_table('tcat_product');
+	if (!$CI->db->table_exists($tbl_cat)) {
+		$tbl_cat = Fget_ap_table('tcat_products');
+	}
+
 	$str=' (SELECT ';
 	$str.=' a.nid					as nid ,';
 	$str.=' a.ccode					as ccode,';
+	$str.=' a.ccode2				as ccode2,';
 	$str.=' a.cproducts				as cproducts,';
-	
-	$str.=' a.nid_material_products	as nid_material_products,';
-	$str.=' c.cmaterial_products	as cmaterial_products,';
 	$str.=' a.nid_cat_products		as nid_cat_products,';
-	$str.=' a.nid_brand_products	as nid_brand_products,';	
-	$str.=' b.ccat_products			as ccat_products,';
-	
-	$str.=' a.cimage				as cimage,';
-	$str.=' a.cimage_resize			as cimage_resize,';
+	$str.=' IFNULL(NULLIF(a.ccat_name, ""), IFNULL(b.ccat_products, "Chưa phân nhóm")) as ccat_products,';
 	$str.=' a.fprice				as fprice,';
-	$str.=' a.fprice_sale			as fprice_sale,';
-	//$str.=' a.nquantity				as nquantity,';
-	$str.=' a.cdescription			as cdescription,';
-	$str.=' a.cdetail				as cdetail,';
-	$str.=' a.ctag					as ctag,';
+	$str.=' a.nso_buoi_lt			as nso_buoi_lt,';
 	$str.=' a.nstatus				as nstatus,';
-	//$str.=' a.nnew				as nnew,';
-	//$str.=' a.cflash				as cflash,';
-	//$str.=' a.cfreeship				as cfreeship,';
-	//$str.=' a.cnoi_bat				as cnoi_bat,';
-	//$str.=' a.cbest_sell				as cbest_sell,';
-	//$str.=' a.cthanh_ly				as cthanh_ly,';
-	$str.=' a.ncheck				as ncheck,';
-	//$str.=' a.nhethang				as nhethang,';
-	$str.=' a.nhome				as nhome,';	
-	
-	$str.=' a.cindex				as cindex,';
-	//$str.=' concat(b.cfirstname, " " , b.cmiddlename, " " , b.clastname)	as cfullname  ,	';	
-	$str.=' a.niduser01				as niduser01 ,';
-	$str.=' a.niduser02				as niduser02 ,';
-	$str.=' a.ddate01				as ddate01 ,';
-	$str.=' a.ddate02				as ddate02 ';
-	
-	$str.=' FROM ' . Fget_ap_table('tproducts') . ' as a ';
-	$str.=' LEFT JOIN ' . Fget_ap_table('tcat_products') . ' as b ON a.nid_cat_products = b.nid ';
-	$str.=' LEFT JOIN ' . Fget_ap_table('tmaterial_products') . ' as c ON a.nid_material_products = c.nid ';
+	$str.=' a.ddate01				as ddate01 ';
+	$str.=' FROM ' . $tbl_prod . ' as a ';
+	$str.=' LEFT JOIN ' . $tbl_cat . ' as b ON a.nid_cat_products = b.nid ';
 	$str.=' WHERE a.nid is not null ';
 	$str.=' ) ';
 	$str.=' as view ';
@@ -608,43 +661,47 @@ function Vorder_status()
 
 function Vorder()
 {
-    $str = ' (SELECT ';
-    $str .= ' a.nid					as nid ,';
-    $str .= ' a.ccode					as ccode,';
-	$str .= ' a.ccode_vtp					as ccode_vtp,';
-	$str .= ' a.nsale					as nsale,';
-	$str .= ' a.nid_code_sale					as nid_code_sale,';
-    $str .= ' a.nid_order_status		as nid_order_status,';
-    $str .= ' b.corder_status			as corder_status,';
-    $str .= ' a.nid_customer			as nid_customer,';
-    $str .= ' a.cfullname				as cfullname,';
-    $str .= ' a.caddress				as caddress,';
-	$str .= ' a.caddress_type				as caddress_type,';
-	$str .= ' a.nid_ward				as nid_ward,';
-	$str .= ' a.nid_district				as nid_district,';
-	$str .= ' a.nid_province				as nid_province,';
-    $str .= ' a.cemail				as cemail,';
-    $str .= ' a.cphone				as cphone,';
-    $str .= ' a.cnote					as cnote,';
-    $str .= ' a.nstatus				as nstatus,';
-    $str .= ' a.niduser01				as niduser01 ,';
-    $str .= ' a.niduser02				as niduser02 ,';
-    $str .= ' a.ddate01				as ddate01 ,';
-	$str .= ' a.ctime01				as ctime01 ,';
-	$str .= ' a.ctime				as ctime ,';
-	$str .= ' a.ctime_search			as ctime_search,';
-    $str .= ' a.utm_source				as utm_source, ';
-	$str .= ' a.cmethod				as cmethod, ';
-	$str .= ' a.ctype				as ctype, ';
-	$str .= ' a.vnp_TransactionStatus				as vnp_TransactionStatus, ';
-    $str .= ' a.ddate02				as ddate02 ';
-    $str .= ' FROM ' . Fget_ap_table('torder') . ' as a ,';
-    $str .= '  ' . Fget_ap_table('torder_status') . ' as b ';
-    $str .= ' WHERE a.nid is not null ';
-    $str .= ' AND a.nid_order_status = b.nid';
-    $str .= ' ) ';
-    $str .= ' as view ';
-    return $str;
+	$CI =& get_instance();
+	$CI->load->database();
+	$tbl = Fget_ap_table('torder');
+
+	$str = ' (SELECT ';
+	$str .= ' a.nid					as nid, ';
+	$str .= ' a.ccode				as ccode, ';
+	$str .= ' a.dorder_date			as dorder_date, ';
+	$str .= ' a.cmember_code		as cmember_code, ';
+	$str .= ' a.cmember_code2		as cmember_code2, ';
+	$str .= ' a.cfullname			as cfullname, ';
+	$str .= ' a.cphone				as cphone, ';
+	$str .= ' a.cemail				as cemail, ';
+	$str .= ' a.caddress			as caddress, ';
+	$str .= ' a.csource				as csource, ';
+	$str .= ' a.cgroup				as cgroup, ';
+	$str .= ' a.cbranch				as cbranch, ';
+	$str .= ' a.ftotal_price		as ftotal_price, ';
+	$str .= ' a.fdiscount			as fdiscount, ';
+	$str .= ' a.fvat				as fvat, ';
+	$str .= ' a.ftotal_amount		as ftotal_amount, ';
+	$str .= ' a.fpay_atm			as fpay_atm, ';
+	$str .= ' a.fpay_transfer		as fpay_transfer, ';
+	$str .= ' a.fpay_momo			as fpay_momo, ';
+	$str .= ' a.fpay_mpos			as fpay_mpos, ';
+	$str .= ' a.fpay_payon			as fpay_payon, ';
+	$str .= ' a.fpay_payoo			as fpay_payoo, ';
+	$str .= ' a.fpay_payoo_qr		as fpay_payoo_qr, ';
+	$str .= ' a.fpay_cash			as fpay_cash, ';
+	$str .= ' a.fpay_home_credit	as fpay_home_credit, ';
+	$str .= ' a.fpay_other			as fpay_other, ';
+	$str .= ' a.fpay_point_tt		as fpay_point_tt, ';
+	$str .= ' a.fpay_point_reward	as fpay_point_reward, ';
+	$str .= ' a.cnote				as cnote, ';
+	$str .= ' a.nstatus				as nstatus, ';
+	$str .= ' a.ddate01				as ddate01 ';
+	$str .= ' FROM ' . $tbl . ' as a ';
+	$str .= ' WHERE a.nid is not null ';
+	$str .= ' ) ';
+	$str .= ' as view ';
+	return $str;
 }
 /*
 function Vbrand_product()
@@ -917,14 +974,6 @@ function Vbooking_view()
 	$str.=' as view ';
 	return $str;
 }
-function Vfast_track_view()
-{
-	$str=' (SELECT a.* ';
-	$str.=' FROM ' . Fget_ap_table('tfast_track') . ' as a  ';
-	$str.=' WHERE a.nid is not null ';
-	$str.=' ) ';
-	$str.=' as view ';
-	return $str;
 if (!function_exists('Vfast_track_view')) {
 	function Vfast_track_view()
 	{
@@ -976,15 +1025,6 @@ function Vgroup_product_view()
 {
 	$str=' (SELECT a.* ';
 	$str.=' FROM ' . Fget_ap_table('tgroup_product') . ' as a  ';
-	$str.=' WHERE a.nid is not null ';
-	$str.=' ) ';
-	$str.=' as view ';
-	return $str;
-}
-function Vfast_track_view()
-{
-	$str=' (SELECT a.* ';
-	$str.=' FROM ' . Fget_ap_table('tfast_track') . ' as a  ';
 	$str.=' WHERE a.nid is not null ';
 	$str.=' ) ';
 	$str.=' as view ';

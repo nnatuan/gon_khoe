@@ -43,10 +43,9 @@ if (isset($_SERVER['HTTP_HOST']) && (strpos($_SERVER['HTTP_HOST'], 'localhost') 
 	$db['default']['password'] = "";
 	$db['default']['database'] = "gon_khoe";
 } else {
-	
-	$db['default']['username'] = "demo";
-	$db['default']['password'] = "8XoynqWn2p0l5CfPOBQTMtPP1";
-	$db['default']['database'] = "demo";
+	$db['default']['username'] = "gonkhoe";
+	$db['default']['password'] = "N2Sh8DOUrrEF9OBMeduYwHfGg";
+	$db['default']['database'] = "gonkhoe";
 }
 $db['default']['dbdriver'] = "mysqli";
 $db['default']['dbprefix'] = "gon_khoe_";

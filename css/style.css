@@ -182,20 +182,304 @@ body{font-family: 'Be Vietnam Pro', Inter, system-ui, -apple-system, sans-serif;
 }
 .timeline-progress{position:absolute; left:0; top:0; width:100%; background:var(--accent-lime); height:0; transition:height .2s linear}
 
-/* Chat */
-#chat-widget{position:fixed; bottom:24px; right:24px; z-index:1000; display:flex; flex-direction:column; align-items:flex-end; gap:12px; pointer-events:none}
-#chat-widget *{pointer-events:auto}
-.chat-btn{width:56px; height:56px; border-radius:999px; background:var(--accent-lime); color:var(--primary); display:grid; place-items:center; font-size:22px; border:none; cursor:pointer; box-shadow: 0 8px 24px rgba(162, 207, 39, 0.45); transition:.2s}
-.chat-btn:hover{background:var(--accent-lime-hover); transform: scale(1.05);}
-.chat-badge{position:absolute; top:-2px; right:-2px; width:14px; height:14px; background:#EF4444; border-radius:999px; border:2px solid white}
-.chat-window{width:380px; height:520px; background:white; border-radius:20px; border:1px solid #E8DDD0; box-shadow:var(--soft-shadow-lg); overflow:hidden; display:flex; flex-direction:column; animation:chatOpen .35s ease}
-@keyframes chatOpen{from{opacity:0; transform:translateY(20px) scale(.96)} to{opacity:1; transform:translateY(0) scale(1)}}
-.chat-scroll::-webkit-scrollbar{width:4px}
-.chat-scroll::-webkit-scrollbar-thumb{background:#E8DDD0; border-radius:999px}
-.typing-dot{display:inline-block; animation:typing 1s infinite}
-@keyframes typing{0%,60%,100%{transform:translateY(0); opacity:.4} 30%{transform:translateY(-4px); opacity:1}}
-.shake{animation:shake .4s}
-@keyframes shake{0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 75%{transform:translateX(3px)}}
+/* Floating Contact Widget & Scroll To Top */
+.gx-floating-contact {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.gx-floating-contact * {
+  pointer-events: auto;
+}
+
+/* Nút scroll top phía trên icon liên hệ */
+.gx-btn-scroll-top {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #0E3B54;
+  border: 1px solid rgba(14, 59, 84, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(14, 59, 84, 0.12);
+  margin-bottom: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.85);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gx-btn-scroll-top.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+.gx-btn-scroll-top:hover {
+  background: #0E3B54;
+  color: #ffffff;
+  border-color: #0E3B54;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 18px rgba(14, 59, 84, 0.22);
+}
+
+/* Nút Icon liên hệ chính (Người đeo tai nghe) */
+.gx-contact-toggle {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #A2CF27 0%, #8FB922 100%);
+  color: #0E3B54;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(162, 207, 39, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  z-index: 10;
+}
+.gx-contact-toggle:hover {
+  transform: scale(1.08);
+  box-shadow: 0 10px 28px rgba(162, 207, 39, 0.6);
+}
+.gx-contact-toggle:active {
+  transform: scale(0.95);
+}
+
+/* Icon rotation and morph */
+.gx-contact-icon-inner {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gx-icon-headset,
+.gx-icon-close {
+  position: absolute;
+  font-size: 24px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+}
+.gx-icon-headset {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+.gx-icon-close {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+  font-size: 26px;
+}
+.gx-floating-contact.open .gx-icon-headset {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+.gx-floating-contact.open .gx-icon-close {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+
+/* Pulse waves when closed */
+.gx-pulse-wave,
+.gx-pulse-wave-2 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #A2CF27;
+  opacity: 0.6;
+  z-index: -1;
+  pointer-events: none;
+  animation: gxPulse 2.4s infinite cubic-bezier(0.25, 1, 0.5, 1);
+}
+.gx-pulse-wave-2 {
+  animation-delay: 1.2s;
+}
+.gx-floating-contact.open .gx-pulse-wave,
+.gx-floating-contact.open .gx-pulse-wave-2 {
+  animation: none;
+  opacity: 0;
+}
+@keyframes gxPulse {
+  0% { transform: scale(1); opacity: 0.65; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* Droplet container & items (Hiệu ứng giọt nước) */
+.gx-droplet-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+  pointer-events: none;
+}
+.gx-floating-contact.open .gx-droplet-container {
+  pointer-events: auto;
+}
+
+.gx-droplet-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(24px) scale(0.4);
+  transform-origin: bottom right;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  pointer-events: none;
+}
+.gx-floating-contact.open .gx-droplet-item {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* Staggered Droplet Animation Delays */
+.gx-floating-contact.open .gx-droplet-item:nth-last-child(1) {
+  transition-delay: 0.04s;
+}
+.gx-floating-contact.open .gx-droplet-item:nth-last-child(2) {
+  transition-delay: 0.1s;
+}
+.gx-floating-contact.open .gx-droplet-item:nth-last-child(3) {
+  transition-delay: 0.16s;
+}
+
+/* Reverse delays when closing */
+.gx-droplet-item:nth-last-child(1) { transition-delay: 0.12s; }
+.gx-droplet-item:nth-last-child(2) { transition-delay: 0.06s; }
+.gx-droplet-item:nth-last-child(3) { transition-delay: 0s; }
+
+/* Droplet bubble (giọt nước tròn nổi bật với bóng đổ & gradient) */
+.gx-droplet-bubble {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 20px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.gx-droplet-item:hover .gx-droplet-bubble {
+  transform: scale(1.12);
+}
+
+/* Ánh bóng giọt nước */
+.gx-droplet-bubble::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  width: 14px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+
+/* 1. Hotline */
+.gx-item-hotline .gx-droplet-bubble {
+  background: linear-gradient(135deg, #FF453A 0%, #D70015 100%);
+  box-shadow: 0 6px 20px rgba(215, 0, 21, 0.35);
+}
+.gx-item-hotline:hover .gx-droplet-bubble {
+  box-shadow: 0 8px 24px rgba(215, 0, 21, 0.55);
+}
+.gx-item-hotline:hover .gx-droplet-bubble i {
+  animation: gxPhoneRing 0.5s ease-in-out infinite alternate;
+}
+@keyframes gxPhoneRing {
+  0% { transform: rotate(-12deg); }
+  100% { transform: rotate(12deg); }
+}
+
+/* 2. Zalo */
+.gx-item-zalo .gx-droplet-bubble {
+  background: linear-gradient(135deg, #0084FF 0%, #0052CC 100%);
+  box-shadow: 0 6px 20px rgba(0, 104, 255, 0.35);
+}
+.gx-item-zalo:hover .gx-droplet-bubble {
+  box-shadow: 0 8px 24px rgba(0, 104, 255, 0.55);
+}
+.gx-zalo-svg {
+  display: block;
+}
+
+/* 3. Email */
+.gx-item-email .gx-droplet-bubble {
+  background: linear-gradient(135deg, #0E3B54 0%, #164E63 100%);
+  box-shadow: 0 6px 20px rgba(14, 59, 84, 0.35);
+}
+.gx-item-email:hover .gx-droplet-bubble {
+  box-shadow: 0 8px 24px rgba(14, 59, 84, 0.55);
+}
+
+/* Droplet labels (Nhãn kế bên giọt nước) */
+.gx-droplet-label {
+  padding: 6px 14px;
+  background: #ffffff;
+  color: #0E3B54;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(14, 59, 84, 0.12);
+  border: 1px solid rgba(14, 59, 84, 0.08);
+  white-space: nowrap;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+.gx-droplet-item:hover .gx-droplet-label {
+  color: #A2CF27;
+  transform: translateX(-3px);
+  box-shadow: 0 6px 18px rgba(14, 59, 84, 0.18);
+}
+
+@media (max-width: 640px) {
+  .gx-floating-contact {
+    bottom: 18px;
+    right: 18px;
+  }
+  .gx-contact-toggle {
+    width: 52px;
+    height: 52px;
+  }
+  .gx-contact-toggle .gx-icon-headset {
+    font-size: 22px;
+  }
+  .gx-btn-scroll-top {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .gx-droplet-bubble {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+  .gx-droplet-label {
+    font-size: 12px;
+    padding: 5px 12px;
+  }
+}
 
 /* Calculator range */
 input[type=range]{accent-color:var(--accent-lime)}

@@ -26,18 +26,18 @@
               <div class="row">
                 <div class="col-sm-12">
                   <div class="card-box table-responsive">
-                    <div class="top-filter" style="">
+                    <div class="top-filter" style="display:flex;justify-content:flex-end;margin-bottom:12px;">
                       <input name="btn_delete" type="button" class="btn btn-danger" value="Xóa các mục đã chọn"  
                              onclick="js_CheckValidBeforeDeleteListview(this.form,'chkItems',
                                   '<?php echo $msg_confirm_before_delete; ?>' ,
                                   '<?php echo $msg_invalid_before_delete;  ?>' )" class="button" />
                       <input type="hidden" name="hidden_button" id="hidden_button"/>	
                     </div>
-                    <div class="mgb15" style="">
-                      <table id="datatable" class="table table-striped table-bordered" style="width:100%">
+                    <div class="mgb15" style="overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px;border:1px solid #e5e7eb;">
+                      <table id="datatable" class="table table-striped table-bordered" style="width:100%;min-width:1150px;margin-bottom:0;">
                         <thead>
-                          <tr>
-                            <th style="width:50px;text-align:center;">
+                          <tr style="background:#f7f9fa;color:#2A3F54;">
+                            <th style="width:50px;min-width:50px;text-align:center;">
                               <div class="d-flex align-items-center justify-content-center" style="display:flex;align-items:center;justify-content:center;gap:4px;">
                                 <span>#</span>
                                 <span>	
@@ -46,13 +46,13 @@
                                 </span>
                               </div>	
                             </th>
-                            <th style="width:140px;">Họ tên</th>
-                            <th style="width:110px;">Số điện thoại</th>
-                            <th style="width:130px;">Gói quan tâm</th>
-                            <th style="min-width:180px;">Chỉ số thể trạng</th>
-                            <th style="width:100px;text-align:center;">Trạng thái</th>
-                            <th style="width:120px;text-align:center;">Ngày đăng ký</th>
-                            <th style="width:90px;text-align:center;white-space:nowrap;">Thao tác</th>
+                            <th style="width:160px;min-width:160px;white-space:nowrap;">Họ tên</th>
+                            <th style="width:120px;min-width:120px;white-space:nowrap;">Số điện thoại</th>
+                            <th style="width:140px;min-width:140px;white-space:nowrap;">Gói quan tâm</th>
+                            <th style="min-width:200px;white-space:nowrap;">Chỉ số thể trạng</th>
+                            <th style="width:120px;min-width:120px;text-align:center;white-space:nowrap;">Trạng thái</th>
+                            <th style="width:130px;min-width:130px;text-align:center;white-space:nowrap;">Ngày đăng ký</th>
+                            <th style="width:90px;min-width:90px;text-align:center;white-space:nowrap;">Thao tác</th>
                           </tr>
                         </thead>
                         <tbody>

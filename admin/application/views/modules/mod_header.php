@@ -70,6 +70,8 @@
 				  <li><a href="<?php echo base_url(); ?>index.php/do_member_listview"><i class="fa fa-users"></i> Quản Lý Khách Hàng </a></li>
 				  <li><a href="<?php echo base_url(); ?>index.php/do_fast_track_listview"><i class="fa fa-user-md"></i> Hồ Sơ CHECK Plus </a></li>
 				  <li><a href="<?php echo base_url(); ?>index.php/do_booking_listview"><i class="fa fa-calendar-check-o"></i> Đặt Lịch &amp; Tư Vấn </a></li>
+				  <li><a href="<?php echo base_url(); ?>index.php/do_location_listview"><i class="fa fa-map-marker"></i> Cơ Sở &amp; Điểm Đối Tác </a></li>
+				  <li><a href="<?php echo base_url(); ?>index.php/do_partner_listview"><i class="fa fa-handshake-o"></i> Hợp Tác &amp; Trải Nghiệm </a></li>
                 </ul>
               </div>
               

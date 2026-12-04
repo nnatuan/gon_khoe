@@ -262,25 +262,50 @@ testiDots.forEach((dot,i)=> dot.addEventListener('click', ()=>showTesti(i)));
 if(testimonialCards.length>0) showTesti(0);
 setInterval(()=>{ if(testimonialCards.length>0) showTesti((activeTesti+1)%testimonialCards.length); }, 6000);
 
-// --- Chat Widget ---
-const chatBtn = document.getElementById('chat-btn');
-const chatWindow = document.getElementById('chat-window');
-const chatBody = document.getElementById('chat-body');
-const chatInput = document.getElementById('chat-input');
-const chatSend = document.getElementById('chat-send');
-const chatTooltip = document.getElementById('chat-tooltip');
-let chatOpen = false;
+// --- Floating Contact & Droplet Effect & Scroll To Top ---
+const floatingContactWrap = document.getElementById('gx-floating-contact');
+const btnScrollTop = document.getElementById('gx-btn-scroll-top');
 
-setTimeout(()=>{ if(!chatOpen && chatTooltip) chatTooltip.style.display='flex'; }, 3000);
+window.toggleContactDroplet = function(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  if (!floatingContactWrap) return;
+  floatingContactWrap.classList.toggle('open');
+};
 
-function toggleChat(){
-  chatOpen = !chatOpen;
-  if(chatWindow) chatWindow.style.display = chatOpen ? 'flex' : 'none';
-  if(chatBtn) chatBtn.innerHTML = chatOpen ? '<i class="fa-solid fa-xmark"></i><span class="chat-badge"></span>' : '<i class="fa-solid fa-comments"></i><span class="chat-badge"></span>';
-  if(chatTooltip) chatTooltip.style.display = 'none';
-  if(chatOpen && chatBody) chatBody.scrollTop = chatBody.scrollHeight;
-}
-if(chatBtn) chatBtn.addEventListener('click', toggleChat);
+window.closeContactDroplet = function() {
+  if (floatingContactWrap && floatingContactWrap.classList.contains('open')) {
+    floatingContactWrap.classList.remove('open');
+  }
+};
+
+window.gxScrollToTop = function() {
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+};
+
+// Đóng menu giọt nước khi click ra ngoài hoặc bấm Escape
+document.addEventListener('click', function(e) {
+  if (floatingContactWrap && !floatingContactWrap.contains(e.target)) {
+    closeContactDroplet();
+  }
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeContactDroplet();
+  }
+});
+
+// Hiển thị nút scroll to top khi cuộn xuống quá 280px
+window.addEventListener('scroll', function() {
+  if (!btnScrollTop) return;
+  if (window.scrollY > 280) {
+    btnScrollTop.classList.add('visible');
+  } else {
+    btnScrollTop.classList.remove('visible');
+  }
+}, { passive: true });
 
 function addMsg(text, from='bot', isBooking=false){
   if(!chatBody) return;
@@ -636,10 +661,10 @@ function handleUserMessage(raw){
 }
 
 function sendChat(){
-  if(chatInput) handleUserMessage(chatInput.value);
+  if(typeof chatInput !== 'undefined' && chatInput) handleUserMessage(chatInput.value);
 }
-if(chatSend) chatSend.addEventListener('click', sendChat);
-if(chatInput) chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendChat(); });
+if(typeof chatSend !== 'undefined' && chatSend) chatSend.addEventListener('click', sendChat);
+if(typeof chatInput !== 'undefined' && chatInput) chatInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') sendChat(); });
 
 // Quick replies
 document.querySelectorAll('.quick-reply').forEach(btn=>{
@@ -684,4 +709,26 @@ window.addEventListener('scroll', () => {
     }
   });
 });
+
+// Fallback toàn cục: mọi thẻ <img> bị lỗi tải hoặc không tồn tại sẽ tự động thay bằng icon Font Awesome picture
+window.gxHandleImgError = function(img) {
+  if (!img || img.dataset.gxFallbackApplied === '1') return;
+  img.dataset.gxFallbackApplied = '1';
+  var altText = img.getAttribute('alt') || 'Chưa có hình ảnh';
+  var ph = document.createElement('div');
+  ph.className = 'gx-img-placeholder w-full h-full min-h-[120px] flex flex-col items-center justify-center gap-2 bg-[#EDF5EF] text-[#0F5132]/35 select-none p-4';
+  ph.setAttribute('aria-label', altText);
+  ph.innerHTML = '<i class="fa-regular fa-image text-[40px] sm:text-[48px]"></i><span class="text-[11px] font-semibold text-slate-400">Chưa có hình ảnh</span>';
+  img.style.display = 'none';
+  if (img.parentNode) {
+    img.parentNode.insertBefore(ph, img.nextSibling);
+  }
+};
+
+document.addEventListener('error', function(e) {
+  if (e.target && e.target.tagName === 'IMG') {
+    window.gxHandleImgError(e.target);
+  }
+}, true);
+
 

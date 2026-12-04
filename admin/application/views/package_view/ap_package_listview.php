@@ -30,7 +30,7 @@
                       <div class="row">
                           <div class="col-sm-12">
                             <div class="card-box table-responsive">
-							<div class="top-filter" style="">
+							<div class="top-filter" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
 									<input name="btn_header_add" type="button" class="btn btn-primary" value="Thêm mới" 
 										onclick="js_SetSubmitButtonClick(this.form,'btn_add');" class="button"/>
 									
@@ -42,8 +42,8 @@
 									
 									<input type="hidden" name="hidden_button"  id="hidden_button"/>	
 							</div>
-							<div class="mgb15" style="">
-							<table id="datatable" class="table table-striped table-bordered">
+							<div class="mgb15" style="overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px;border:1px solid #e5e7eb;">
+							<table id="datatable" class="table table-striped table-bordered" style="width:100%;min-width:950px;margin-bottom:0;">
 							  <thead>
 								<tr>
 								  <th>

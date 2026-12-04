@@ -2,616 +2,377 @@
 
 /**
  * =================================================================
- * Tokaban Standard System.
- * CodeIniter Tokaban framework for PHP.
- *
- * @package		: CI-TKB 
- * @author		: Tokaban R&D Team.
-  
- * @copyright	: Copyright (c) 2009, Tokaban, Inc. 
- * @since		: Version 2.0
+ * Gọn Khỏe CMS - Customer Member Controller (do_member_listview)
+ * Quản lý danh sách khách hàng thành viên (gon_khoe_tmember)
  * =================================================================
- */   
-  
-/**
- *------------------------------------------------------------------
- * do_member_listview class
- *
- * Quan ly danh muc tai khoan
- * 
- * @subpackage	controllers
- * @category	 
- 
- *------------------------------------------------------------------
- */	
+ */
+
 class do_member_listview extends CI_Controller
-{ 	 
-	// Cac bien bat buoc phai co.
-	// de chay cac ham co ban cua lop.
-	var $m_language   			= ''; 	 
-	var $m_nid_user_login   	= '';  
-	
-	var	$m_link_page  			= ''; 
-	var $m_link_export			= '';
-	var $m_link_excel 			= '';
-		
-	var $m_event         		= ''; 				 
-	  
-	var $m_where_clause   		= ''; 			 
-	var $m_orderby_clause 		= ''; 		
-	var $m_orderby_sort   		= '';
-	var $m_sort_img   			= '';
-		 
-	var $m_total_row  			= 0;  				
-	var $m_total_page 			= 0;				
-	 
-	var $m_current_page  		= 0; 			
-	var $m_previous_page 		= 0; 			 
-	var $m_next_page     		= 0;				 
-	var $m_row_per_page     	= 10;  
+{
+	var $m_nid_user_login   = '';
+	var $m_link_page        = '';
+	var $m_event            = 'view';
+	var $m_where_clause     = '';
+	var $m_orderby_clause   = '';
 
-	var $cname 			= ''; 
-	var $m_cid			= '';
-	var $m_txtf_cisadmin		= '';
-	var $m_txtf_cname		= ''; 
-	var $m_txtf_cmiddlename		= '';
-	var $m_txtf_cfirstname		= '';
-	var $m_txtf_cemail			= '';
-	var $m_txtf_cnote       	= '';
+	var $m_total_row        = 0;
+	var $m_total_page       = 0;
+	var $m_current_page     = 1;
+	var $m_row_per_page     = 10; // Mặc định hiển thị 10 dòng / 1 trang
 
-	var $m_obj_data_view    	= '';
-	var $m_obj_user_type_view   = '';
-	
-	var $m_report_view_address 	= 'member_view/index';
-	var $m_excel_view_address  	= 'member_view/member_excel.php';
-	var $m_print_view_address  	= 'member_view/member_listview_print.php';
-	var $m_excel_file			= 'memberlist.xls';
-	
-/**
- *-------------------------------------------------------------------
- 
- * @finished date	: 2009/11/11
- * @description		: Ham khoi tao, load cac thu vien can dung cho class
- * @access	        : public
- *
- * @param string	: None
- * 					: 
- * @return string	: None
- *-------------------------------------------------------------------
- * @editor   	    : 
- * @finished date	: 
- * @editing content	: 
- *-------------------------------------------------------------------
- */		
-function __construct()
-	{ 
+	// Bộ lọc tìm kiếm
+	var $m_txtf_cname       = '';
+	var $m_txtf_cphone      = '';
+	var $m_txtf_ccode       = '';
+	var $m_cbof_cbranch     = '';
+	var $m_cbof_nstatus     = '';
+
+	var $m_obj_data_view    = array();
+
+	function __construct()
+	{
 		parent::__construct();
-		// Khoi tao, load cac doi tuong co ban cua he thong.
 		session_start();
-		$this->load->database();	
-		// load cac ham helper co ban.
-		// Khong duoc tu y thay doi thong tin nay 
-		$this->load->helper('ap_db');	
+		$this->load->database();
+
+		$this->load->helper('ap_db');
 		$this->load->helper('ap_function');
 		$this->load->helper('ap_html');
 		$this->load->helper('ap_view');
 		$this->load->helper('ap_object');
-		$this->load->model('tkblib_model');
-		// Load model doi tuong dac thu 
-				
+
 		$this->load->model('member_model');
-		
-		// Kiem tra dieu kien login theo ma so he thong 1.
-		$this->config->check_system_login = '1';	// Kiem tra chuc nang duoc thuc hien dung luong xu ly du lieu.
-		//$this->tokaban_system_check = 'do_member'; // kiem tra su dung function.
-	}	
+		$this->m_link_page = base_url() . 'index.php/do_member_listview';
 
-//
-// Tat ca cac controller luon luon phai su dung ham ay de xax sinh thong tin cookie.
-//Bat buoc phai viet ham nay trong all cac controller
-private function m_cookie($str_key)
+		// Kiểm tra đăng nhập
+		$this->config->check_system_login = '1';
+	}
+
+	function index()
 	{
-		return 'cookie_member_listview_'.$str_key;					
-	}		
-		
-/**
- *-------------------------------------------------------------------
- 
- * @finished date	: 2009/11/11
- * @description		: Sap xep du lieu tang dan, giam dan theo ten field
- * @access	        : public
- *
- * @param string	: $field_name   : ten truong
- *                  : $orderby_sort : kieu sap xep
- * 					: 
- * @return string	: None
- *-------------------------------------------------------------------
- * @editor   	    : 
- * @finished date	: 
- * @editing content	: 
- *-------------------------------------------------------------------
- */		
-function f_active($nid,$status)   
-{
-	if($status == '0')
-		$status = '1';
-	else
-		$status = '0';
-		
-	$data =	array(		
-								
-		'cstatus'				=> $status,
+		$this->do_process();
+	}
+
+	function f_set_status($nid, $status)
+	{
+		$data = array('nstatus' => intval($status));
+		$this->member_model->update_bynid($nid, $data);
+		redirect(base_url() . 'index.php/do_member_listview');
+	}
+
+	function f_delete_one($nid)
+	{
+		$this->member_model->delete_byid(intval($nid));
+		redirect(base_url() . 'index.php/do_member_listview');
+	}
+
+	function f_save_ajax()
+	{
+		header('Content-Type: application/json; charset=utf-8');
+		$nid = intval($this->input->post('nid'));
+		if ($nid <= 0) {
+			echo json_encode(array('status' => 'error', 'message' => 'Mã khách hàng không hợp lệ.'));
+			return;
+		}
+
+		$data = array(
+			'cname'      => trim($this->input->post('cname')),
+			'ccode'      => trim($this->input->post('ccode')),
+			'cphone'     => trim($this->input->post('cphone')),
+			'cgender'    => trim($this->input->post('cgender')),
+			'cbranch'    => trim($this->input->post('cbranch')),
+			'cgroup'     => trim($this->input->post('cgroup')),
+			'csource'    => trim($this->input->post('csource')),
+			'cnote'      => trim($this->input->post('cnote')),
+			'nstatus'    => intval($this->input->post('nstatus')),
+			'ddate02'    => date('Y-m-d H:i:s')
 		);
-	$this->member_model->update_bynid($nid, $data);		
-	
-	$this->do_process();
-}  
-function f_sort($field_name, $orderby_sort)
-	{
-		$this->m_event = 'view';
-		dbset_cookie($this->m_cookie('m_orderby_clause'), $field_name);
-		dbset_cookie($this->m_cookie('m_orderby_sort'), $orderby_sort);
-		$this->do_process();
+
+		$join_date_raw = trim($this->input->post('djoin_date'));
+		if (!empty($join_date_raw)) {
+			$dt = DateTime::createFromFormat('Y-m-d H:i:s', $join_date_raw);
+			if (!$dt) $dt = DateTime::createFromFormat('Y-m-d', $join_date_raw);
+			if (!$dt) $dt = DateTime::createFromFormat('d/m/Y H:i:s', $join_date_raw);
+			if (!$dt) $dt = DateTime::createFromFormat('d/m/Y', $join_date_raw);
+			if ($dt) {
+				$data['djoin_date'] = $dt->format('Y-m-d H:i:s');
+			}
+		}
+
+		$this->member_model->update_bynid($nid, $data);
+		echo json_encode(array('status' => 'success', 'message' => 'Cập nhật thông tin khách hàng thành công!'));
 	}
-function f_print()
- 	{
-		$this->m_event = 'print';
-		$this->do_process();
-	}
-function f_export()
- 	{
-		$this->m_event = 'export';		
-		$this->do_process();
-	}	
-/**
- *-------------------------------------------------------------------
- 
- * @finished date	: 2009/11/11
- * @description		: 
- * @access	        : public
- *
- * @param string	: None
- * 					: 
- * @return string	: None
- *-------------------------------------------------------------------
- * @editor   	    : 
- * @finished date	: 
- * @editing content	: 
- *-------------------------------------------------------------------
- */		
-function index()
-	{	
-		$this->m_event='view';
-		$this->do_process();		
-	}    
-			
-/**
- *-------------------------------------------------------------------
- 
- * @finished date	: 2009/11/11
- * @description		: Goi tuan tu cac ham theo dung quy dinh ve luong du lieu
- * @access	        : public
- *
- * @param string	: None
- * 					: 
- * @return string	: None
- *-------------------------------------------------------------------
- * @editor   	    : 
- * @finished date	: 
- * @editing content	: 
- *-------------------------------------------------------------------
- */		
-function do_process() 
+
+	function f_get_orders_ajax($nid)
 	{
-		$this->get_data(); 		
-		$this->caculate_data(); 		
-		$this->do_business(); 		
+		header('Content-Type: application/json; charset=utf-8');
+		$nid = intval($nid);
+		if ($nid <= 0) {
+			echo json_encode(array('status' => 'error', 'message' => 'Mã khách hàng không hợp lệ.'));
+			return;
+		}
+
+		$member = $this->member_model->get_byid($nid);
+		if (empty($member)) {
+			echo json_encode(array('status' => 'error', 'message' => 'Không tìm thấy dữ liệu khách hàng.'));
+			return;
+		}
+
+		$phone = !empty($member['cphone']) ? trim($member['cphone']) : '';
+		$code  = !empty($member['ccode']) ? trim($member['ccode']) : '';
+		$code2 = !empty($member['ccode2']) ? trim($member['ccode2']) : '';
+
+		$res = $this->member_model->get_orders_and_details_by_member($phone, $code, $code2);
+
+		// Format các đơn hàng
+		$formatted_orders = array();
+		foreach ($res['orders'] as $ord) {
+			$payments = array();
+			if ($ord['fpay_cash'] > 0) $payments[] = 'Tiền mặt: ' . number_format($ord['fpay_cash']);
+			if ($ord['fpay_transfer'] > 0) $payments[] = 'CK: ' . number_format($ord['fpay_transfer']);
+			if ($ord['fpay_atm'] > 0) $payments[] = 'ATM: ' . number_format($ord['fpay_atm']);
+			if ($ord['fpay_mpos'] > 0) $payments[] = 'MPOS: ' . number_format($ord['fpay_mpos']);
+			if ($ord['fpay_momo'] > 0) $payments[] = 'Momo: ' . number_format($ord['fpay_momo']);
+			if ($ord['fpay_payon'] > 0) $payments[] = 'Payon: ' . number_format($ord['fpay_payon']);
+			if ($ord['fpay_payoo'] > 0 || $ord['fpay_payoo_qr'] > 0) $payments[] = 'Payoo: ' . number_format($ord['fpay_payoo'] + $ord['fpay_payoo_qr']);
+			if ($ord['fpay_home_credit'] > 0) $payments[] = 'HomeCredit: ' . number_format($ord['fpay_home_credit']);
+			if ($ord['fpay_point_tt'] > 0) $payments[] = 'Điểm TT: ' . number_format($ord['fpay_point_tt']);
+			if ($ord['fpay_other'] > 0) $payments[] = 'Khác: ' . number_format($ord['fpay_other']);
+
+			$formatted_orders[] = array(
+				'nid'             => $ord['nid'],
+				'ccode'           => $ord['ccode'],
+				'dorder_date'     => !empty($ord['dorder_date']) ? date('d/m/Y H:i', strtotime($ord['dorder_date'])) : '',
+				'cbranch'         => $ord['cbranch'],
+				'ftotal_price'    => number_format($ord['ftotal_price']) . ' đ',
+				'fdiscount'       => ($ord['fdiscount'] > 0 ? ('-' . number_format($ord['fdiscount']) . ' đ') : '0 đ'),
+				'ftotal_amount'   => number_format($ord['ftotal_amount']) . ' đ',
+				'payments'        => !empty($payments) ? implode(', ', $payments) : 'Chưa ghi nhận',
+				'nstatus'         => intval($ord['nstatus']),
+				'status_label'    => ($ord['nstatus'] == 1 ? 'Hoàn tất' : 'Tạm hoãn'),
+				'link_edit'       => base_url() . 'index.php/do_order/f_edit/' . $ord['nid']
+			);
+		}
+
+		// Format các dịch vụ/sản phẩm chi tiết
+		$formatted_details = array();
+		foreach ($res['details'] as $det) {
+			$formatted_details[] = array(
+				'nid'             => $det['nid'],
+				'corder_code'     => $det['corder_code'],
+				'nid_order'       => $det['nid_order'],
+				'cproduct_name'   => $det['cproduct_name'],
+				'cproduct_code'   => $det['cproduct_code'],
+				'ccat_name'       => $det['ccat_name'],
+				'nquantity'       => $det['nquantity'],
+				'nso_buoi_lt'     => $det['nso_buoi_lt'],
+				'fprice'          => number_format($det['fprice']) . ' đ',
+				'fdiscount'       => ($det['fdiscount'] > 0 ? ('-' . number_format($det['fdiscount']) . ' đ') : '0 đ'),
+				'fsubtotal'       => number_format($det['fsubtotal']) . ' đ',
+				'ccommission'     => $det['ccommission'],
+				'cnote'           => $det['cnote'],
+				'dorder_date'     => !empty($det['dorder_date']) ? date('d/m/Y H:i', strtotime($det['dorder_date'])) : '',
+				'cbranch'         => $det['cbranch'],
+				'link_order'      => base_url() . 'index.php/do_order/f_edit/' . $det['nid_order']
+			);
+		}
+
+		echo json_encode(array(
+			'status'                => 'success',
+			'member'                => array(
+				'nid'               => $member['nid'],
+				'cname'             => $member['cname'],
+				'cphone'            => $member['cphone'],
+				'ccode'             => $member['ccode'],
+				'cbranch'           => $member['cbranch']
+			),
+			'order_count'           => $res['order_count'],
+			'service_count'         => $res['service_count'],
+			'total_spent_formatted' => number_format($res['total_spent']) . ' đ',
+			'orders'                => $formatted_orders,
+			'details'               => $formatted_details,
+			'order_filter_url'      => base_url() . 'index.php/do_order_listview?phone=' . urlencode($phone)
+		));
+	}
+
+	function do_process()
+	{
+		$this->get_data();
+		$this->caculate_data();
+		$this->do_business();
 		$this->destroy_data();
-	} 
+	}
 
-/**
- *-------------------------------------------------------------------
- 
- * @finished date	: 2009/11/11
- * @description		: Nhan du lieu dau vao tu cac nguon khac nhau
- * @access	        : private
- *
- * @param string	: None
- * 					: 
- * @return string	: None
- *-------------------------------------------------------------------
- * @editor   	    : 
- * @finished date	: 
- * @editing content	: 
- *-------------------------------------------------------------------
- */		
-private function get_data()
-	{         
+	private function f_set_cookie($cookie_name, $cookie_value)
+	{
+		return dbset_cookie('cookie_member_listview_' . $cookie_name, $cookie_value);
+	}
+
+	private function f_get_cookie($cookie_name)
+	{
+		return dbget_cookie('cookie_member_listview_' . $cookie_name);
+	}
+
+	private function get_data()
+	{
 		$this->m_nid_user_login = Fget_userdata('session_nid_user');
-		$this->m_language = Fget_userdata('session_user_language');	
-		// Load file ngon ngu can su dung.
-		$this->load->language('ap', $this->m_language);
-		
-		// Xu ly cac truong hop can truy xuat listview
-		// Xac dinh su kien goi doi tuong listview
-		$button_click='';
-		if(isset($_POST['hidden_button']))
-			{
-			$button_click =$_POST['hidden_button'];
-			
-			switch(trim($button_click))
-				{
-					case "btn_filter":
-					{					
-						if (isset($_POST['cname']))		
-							dbset_cookie($this->m_cookie('cname'), $_POST['cname']);						
-						if (isset($_POST['cid']))		
-							dbset_cookie($this->m_cookie('m_cid'), $_POST['cid']);
-						if (isset($_POST['txtf_cemail']))		
-							dbset_cookie($this->m_cookie('m_txtf_cemail'), $_POST['txtf_cemail']);								
-						if (isset($_POST['txtf_cisadmin']))		
-							dbset_cookie($this->m_cookie('m_txtf_cisadmin'), $_POST['txtf_cisadmin']);	
-						if (isset($_POST['txtf_cname']))		
-							dbset_cookie($this->m_cookie('m_txtf_cname'), $_POST['txtf_cname']);
-						if (isset($_POST['txtf_cmiddlename']))		
-							dbset_cookie($this->m_cookie('m_txtf_cmiddlename'), $_POST['txtf_cmiddlename']);		
-						if (isset($_POST['txtf_cfirstname']))		
-							dbset_cookie($this->m_cookie('m_txtf_cfirstname'), $_POST['txtf_cfirstname']);
-						if (isset($_POST['txtf_cnote']))		
-							dbset_cookie($this->m_cookie('m_txtf_cnote'), $_POST['txtf_cnote']);
-						break;
-					}
-					
-					case  "btn_next":
-					{							
-						if (isset($_POST['txt_header_current_page']))
-							$number_page	=	$_POST['txt_header_current_page'];
-						
-						$number_page = $number_page+1;
-						dbset_cookie($this->m_cookie('m_current_page'), $number_page);
-						break;	
-					}
-					
-					case  "btn_previous":
-					{							
-						if (isset($_POST['txt_header_current_page']))
-							$number_page	=	$_POST['txt_header_current_page'];
-						
-						$number_page = $number_page-1;
-						dbset_cookie($this->m_cookie('m_current_page'), $number_page);
-						break;	
-					}
-															
-					case  "btn_row_per_page":
-					{						
-						if (isset($_POST['txt_row_per_page']))
-							Fset_userdata('session_user_row_per_page', $_POST['txt_row_per_page']);
-						break;
-					}
-					case  "btn_row_per_page":
-					{						
-						if (isset($_POST['txt_row_per_page']))
-							Fset_userdata('session_user_row_per_page', $_POST['txt_row_per_page']);
-						break;
-					}
-					case  "btn_header_page_number":
-					{						
-						if (isset($_POST['txt_header_current_page']))					
-							dbset_cookie($this->m_cookie('m_current_page'), $_POST['txt_header_current_page']);												
-						break;	
-					}				
-					case  "btn_footer_page_number":
-					{	
-						if (isset($_POST['txt_footer_current_page']))
-							dbset_cookie($this->m_cookie('m_current_page'), $_POST['txt_footer_current_page']);
-						break;
-					}
-					
-					case "btn_add":
-					{	
-						redirect ('do_member/f_add');						
-						break;
-					}
-										
-					//Default use to delete
-					case  "btn_delete":
-					{
-						if (!empty($_POST['chk'])) {
-							foreach ($_POST['chk'] as $nid)
-								$this->member_model->delete_byid($nid);
-						}
-					}	
-					default:
-					{
-						//	cac truong hop khac
-					}
-				}
-			}
-	} 
-	
-/**
- *-------------------------------------------------------------------
- 
- * @finished date	: 2009/11/11
- * @description		: Xu ly cac bien du lieu truoc khi su dung.
- * @access	        : private
- *
- * @param string	: None
- * 					: 
- * @return string	: None
- *-------------------------------------------------------------------
- * @editor   	    : 
- * @finished date	: 
- * @editing content	: 
- *-------------------------------------------------------------------
- */		
-private function caculate_data()
-	{
-	    // Kiem tra va gan gia tri tuong ung cho ten truong va kieu sap xep
-		// phuc vu cho chuc nang sort
-		
-		$this->m_orderby_clause = dbget_cookie($this->m_cookie('m_orderby_clause'));
-		$this->m_orderby_sort   = dbget_cookie($this->m_cookie('m_orderby_sort'));
-		
-		if (trim($this->m_orderby_clause)=='')
+		$this->m_event = 'view';
+		$this->m_link_page = base_url() . 'index.php/do_member_listview';
+
+		// Khôi phục giá trị bộ lọc từ Cookie
+		$this->m_txtf_cname    = $this->f_get_cookie('m_txtf_cname');
+		$this->m_txtf_cphone   = $this->f_get_cookie('m_txtf_cphone');
+		$this->m_txtf_ccode    = $this->f_get_cookie('m_txtf_ccode');
+		$this->m_cbof_cbranch  = $this->f_get_cookie('m_cbof_cbranch');
+		$this->m_cbof_nstatus  = $this->f_get_cookie('m_cbof_nstatus');
+
+		if (isset($_POST['hidden_button']))
 		{
-			$this->m_orderby_clause = 'ccode';
-			$this->m_orderby_sort   = 'asc';
-			// Luu thong tin sap xep vao cookie de su dung cho lan sau neu can.
-			dbset_cookie($this->m_cookie('m_orderby_clause'), $this->m_orderby_clause);
-			dbset_cookie($this->m_cookie('m_orderby_sort'), $this->m_orderby_sort);	
-		}
-			
-		// Lay gia tri tu cookie, phuc vu cho chuc nang loc
-		$this->cname 		= dbget_cookie($this->m_cookie('cname'));
-		$this->m_cid 		= dbget_cookie($this->m_cookie('m_cid'));
-		$this->m_txtf_cemail 		= dbget_cookie($this->m_cookie('m_txtf_cemail'));
-		$this->m_txtf_cfirstname 	= dbget_cookie($this->m_cookie('m_txtf_cfirstname'));
-		$this->m_txtf_cmiddlename	= dbget_cookie($this->m_cookie('m_txtf_cmiddlename'));
-		$this->m_txtf_cname		= dbget_cookie($this->m_cookie('m_txtf_cname'));
-		$this->m_txtf_cnote 		= dbget_cookie($this->m_cookie('m_txtf_cnote'));
-		$this->m_txtf_cisadmin 		= dbget_cookie($this->m_cookie('m_txtf_cisadmin'));
-				
-		// Xac dinh menh de where cua cau lenh sql		
-		$this->m_where_clause 		= $this->get_where_string();
-		
-		// Lay tong so dong
-		$this->m_total_row 			= $this->member_model->get_count_listview($this->m_where_clause);		
-		
-		// Kiem tra va gan gia tri tuong ung cho bien so dong tren trang		
-		$this->m_row_per_page  = Fget_userdata('session_user_row_per_page');			
-		if ($this->m_row_per_page<=0)
+			$hidden_button = $_POST['hidden_button'];
+			switch ($hidden_button)
 			{
-				$this->m_row_per_page=1;
-				Fset_userdata('session_user_row_per_page', $this->m_row_per_page);
+				case "btn_filter":
+					$this->m_txtf_cname    = isset($_POST['txtf_cname']) ? trim($_POST['txtf_cname']) : '';
+					$this->m_txtf_cphone   = isset($_POST['txtf_cphone']) ? trim($_POST['txtf_cphone']) : '';
+					$this->m_txtf_ccode    = isset($_POST['txtf_ccode']) ? trim($_POST['txtf_ccode']) : '';
+					$this->m_cbof_cbranch  = isset($_POST['cbof_cbranch']) ? trim($_POST['cbof_cbranch']) : '';
+					$this->m_cbof_nstatus  = isset($_POST['cbof_nstatus']) ? trim($_POST['cbof_nstatus']) : '';
+					$this->m_current_page  = 1;
+
+					$this->f_set_cookie('m_txtf_cname', $this->m_txtf_cname);
+					$this->f_set_cookie('m_txtf_cphone', $this->m_txtf_cphone);
+					$this->f_set_cookie('m_txtf_ccode', $this->m_txtf_ccode);
+					$this->f_set_cookie('m_cbof_cbranch', $this->m_cbof_cbranch);
+					$this->f_set_cookie('m_cbof_nstatus', $this->m_cbof_nstatus);
+					break;
+
+				case "btn_delete":
+					if (isset($_POST['chk']) && is_array($_POST['chk']))
+					{
+						foreach ($_POST['chk'] as $nid_item)
+						{
+							$this->member_model->delete_byid(intval($nid_item));
+						}
+					}
+					break;
+
+				case "btn_add":
+					redirect(base_url() . 'index.php/do_member/f_add');
+					break;
+
+				case "btn_row_per_page":
+					if (isset($_POST['txt_row_per_page']))
+					{
+						$this->m_row_per_page = max(1, Fconvert_to_int($_POST['txt_row_per_page']));
+						$this->m_current_page = 1;
+					}
+					break;
+
+				case "btn_page_number":
+					$this->m_current_page = isset($_POST['txt_current_page']) ? max(1, Fconvert_to_int($_POST['txt_current_page'])) : 1;
+					break;
+
+				case "btn_next":
+					$cur = isset($_POST['txt_current_page']) ? Fconvert_to_int($_POST['txt_current_page']) : 1;
+					$this->m_current_page = $cur + 1;
+					break;
+
+				case "btn_previous":
+					$cur = isset($_POST['txt_current_page']) ? Fconvert_to_int($_POST['txt_current_page']) : 1;
+					$this->m_current_page = max(1, $cur - 1);
+					break;
 			}
-	    // Tinh toan tong so trang
-		$this->m_total_page = Fget_total_page($this->m_row_per_page, $this->m_total_row);
-		
-		// Kiem tra va gan gia tri tuong ung cho bien trang hien tai
-		$this->m_current_page = dbget_cookie($this->m_cookie('m_current_page'));
-					
-		if ($this->m_current_page <= 0)
-			$this->m_current_page = 1;					
+		}
+	}
+
+	private function caculate_data()
+	{
+		$where = " WHERE view.nid > 0 ";
+
+		if (!empty($this->m_txtf_cname))
+		{
+			$where .= " AND view.cname LIKE '%" . $this->db->escape_like_str($this->m_txtf_cname) . "%' ";
+		}
+
+		if (!empty($this->m_txtf_cphone))
+		{
+			$where .= " AND view.cphone LIKE '%" . $this->db->escape_like_str($this->m_txtf_cphone) . "%' ";
+		}
+
+		if (!empty($this->m_txtf_ccode))
+		{
+			$where .= " AND view.ccode LIKE '%" . $this->db->escape_like_str($this->m_txtf_ccode) . "%' ";
+		}
+
+		if (!empty($this->m_cbof_cbranch) && $this->m_cbof_cbranch !== '-1')
+		{
+			$where .= " AND view.cbranch = '" . $this->db->escape_str($this->m_cbof_cbranch) . "' ";
+		}
+
+		if ($this->m_cbof_nstatus !== '' && $this->m_cbof_nstatus !== null && $this->m_cbof_nstatus !== '-1')
+		{
+			$where .= " AND view.nstatus = " . intval($this->m_cbof_nstatus) . " ";
+		}
+
+		$this->m_where_clause = $where;
+		$this->m_total_row = $this->member_model->get_count_listview($this->m_where_clause);
+		$this->m_total_page = ($this->m_total_row > 0) ? ceil($this->m_total_row / $this->m_row_per_page) : 1;
+
 		if ($this->m_current_page > $this->m_total_page)
-			$this->m_current_page = $this->m_total_page;		
-		// Gan gia tri sau khi tinh toan thanh vao cookie de su dung cho lan sau neu co. 	
-		dbset_cookie($this->m_cookie('m_current_page'), $this->m_current_page);
-						
-		// Xac dinh cac duogn dan can su dung cho view hien thi thong tin controller.		
-		$this->m_link_page 			= base_url() . 'index.php/do_member_listview';
-				
-		// Lay mang du lieu duoc tra ve tu cau lenh sql
-		$this->m_obj_data_view   = $this->member_model->get_listview( $this->m_where_clause, 
-														$this->m_orderby_clause . ' ' . $this->m_orderby_sort , 
-														$this->m_row_per_page, 
-														$this->m_current_page, 
-														$this->m_total_row );
-		
-		$this->m_obj_user_type_view   = Obj_get_user_type_list($this->m_nid_user_login );
-		
-		// -------------------------------------------
-		// LUU Y:
-		// KHONG DUOC TU Y THAY DOI THONG TIN CUA NHUNG DOAN CODE DA DUOC XU LY BEN DUOI.
-		// -------------------------------------------
-		// Xac dinh kieu sap xep.
-		// Phai xu ly tinh huong nay sau khi da thuc hien truy van du lieu xac dinh cac dong thong tin da truy xuat.
-		if (trim($this->m_orderby_sort) == 'asc' || trim($this->m_orderby_sort) == '')
-			$this->m_orderby_sort   = 'desc';			
-		else
-			$this->m_orderby_sort   = 'asc';
-		
-		// Xac dinh image can hien thi tuong ung theo dieu kien sort.	
-		$this->m_sort_img       = Fget_image_sort($this->m_orderby_sort);	
-
-		if($this->m_event == '')
-			$this->m_event='view';	
-	}
-	   
-/**
- *-------------------------------------------------------------------
- 
- * @finished date	: 2009/11/11
- * @description		: Xu ly nghiep vu. Dieu huong du lieu. Truyen du lieu.
- * @access	        : private
- *
- * @param string	: None
- * 					: 
- * @return string	: None
- *-------------------------------------------------------------------
- * @editor   	    : 
- * @finished date	: 
- * @editing content	: 
- *-------------------------------------------------------------------
- */		
-private function do_business()
-	{			
-		$data['lbl_form_title'] = "Quản lý khách hàng";
-							
-		// Tieu de cac truong
-		$data['lbl_ddate01']     	= $this->lang->line('lbl.0000.Date01');
-		$data['lbl_ddate02']     	= $this->lang->line('lbl.0000.Date02');		
-		
-		$data['lbl_ccode']          = $this->lang->line('lbl.member.ccode');
-		$data['lbl_cuserid']        = $this->lang->line('lbl.member.cuserid');
-		$data['lbl_cemail']         = $this->lang->line('lbl.member.cemail');
-		$data['lbl_cfirstname']     = $this->lang->line('lbl.member.cfirstname');
-		$data['lbl_cmiddlename']    = $this->lang->line('lbl.member.cmiddlename');
-		$data['lbl_cname']     	= $this->lang->line('lbl.member.cname');
-		$data['lbl_cisadmin']     	= $this->lang->line('lbl.member.cisadmin');
-		$data['lbl_cnote']     		= $this->lang->line('lbl.member.cnote');						
-					
-		// Xac dinh mang du lieu de hien thi tren view
-		$data['data_view']          = $this->m_obj_data_view;
-		switch($this->m_event)
-		{		
-			case 'export':
-			{	
-				$data['data_report'] 		= $this->m_obj_data_view;
-				$this->tkblib_model->export_excel($this->m_excel_file,$data, $this->m_excel_view_address);
-				break;
-			}
-			
-			case 'print':
-			{
-				$data['data_report'] 		= $this->m_obj_data_view;
-				$this->load->view($this->m_print_view_address, $data);
-				return;
-			}
-				
-			default:
-			{								
-				// Xac dinh ten truong can sap xep
-				$data['orderby_field'] = $this->m_orderby_clause;
-				
-				// Xac dinh kieu sap xep
-				$data['orderby_sort']   = $this->m_orderby_sort;
-				$data['sort_img']       = $this->m_sort_img;
-		
-				// Xac dinh cac duong link
-				// Duong dan URL den controller
-				$data['link_page']          = $this->m_link_page;
-				$data['link_export']        = $this->m_link_export;
-				
-				// Ten cac button he thong
-				$data['btn_add'] 	        = $this->lang->line('btn.0000.Add');
-				$data['btn_delete'] 	    = $this->lang->line('btn.0000.Delete');
-				$data['btn_export']         = $this->lang->line('btn.0000.Export');
-				$data['btn_choose'] 	    = $this->lang->line('btn.0000.Choose');
-				$data['btn_filter']         = $this->lang->line('btn.0000.Filter');
-				$data['btn_print']         = $this->lang->line('btn.0000.Print');
-						
-				// Cac thong bao khi nhan button Xoa
-				$data['msg_invalid_before_delete'] = $this->lang->line('msg.0000.InvalidBeforeDelete');
-				$data['msg_confirm_before_delete'] = $this->lang->line('msg.0000.ConfirmBeforeDelete');
-				
-				// So dong tren trang
-				$data['lbl_rows_per_page'] 	= $this->lang->line('lbl.rows_per_page');
-				
-				// Xac dinh so dong tren trang
-				$data['txt_row_per_page']   = $this->m_row_per_page;
-		
-				// Xac dinh gia tri trang hien tai
-				$data['txt_current_page']   = $this->m_current_page;
-				
-				// Xac dinh tong so trang
-				$data['txt_total_page']     = $this->m_total_page;	
-				
-				// Xac dinh cac gia tri can cho chuc nang loc
-				$data['cname']         = $this->cname;
-				$data['txtf_cisadmin']      = $this->m_txtf_cisadmin;
-				$data['txtf_cfirstname']    = $this->m_txtf_cfirstname;
-				$data['txtf_cmiddlename']   = $this->m_txtf_cmiddlename;
-				$data['txtf_cname']     = $this->m_txtf_cname;
-				$data['txtf_cemail']        = $this->m_txtf_cemail;
-				$data['cid']       = $this->m_cid;
-				$data['txtf_cnote']    		= $this->m_txtf_cnote;
-		
-				// Xac dinh thong tin menu
-				$data['menu'] 				= Fget_menu_html($this->m_nid_user_login);
-				// Load view tuong ung voi su kien m_event.
-				$data['event'] 				= $this->m_event;				
-				$data['gencbo_user_type']	= Fgen_html_combobox('', 'txtf_cisadmin', $this->m_txtf_cisadmin, '', $this->m_obj_user_type_view, 'nid', 'cuser_type','nosubmit');
-				$data['default_hidden']		= 'default';
-				$data['menu_active']		= 'member';
-				$this->load->view($this->m_report_view_address, $data);
-			}
-		}	
-	}
-	
-/**
- *-------------------------------------------------------------------
- 
- * @finished date	: 2009/11/11
- * @description		: Huy cac doi tuong khong can su dung nua sau khi load view.
- * @access	        : private
- *
- * @param string	: None
- * 					: 
- * @return string	: None
- *-------------------------------------------------------------------
- * @editor   	    : 
- * @finished date	: 
- * @editing content	: 
- *-------------------------------------------------------------------
- */				
-private function destroy_data()
-	{
-				
-	}	
-/**
- *-------------------------------------------------------------------
- 
- * @finished date	: 2009/11/11
- * @description		: Thiet lap menh de where cho cau lenh sql
- * @access	        : private
- *
- * @param string	: None
- * 					
- * @return string	: $str_result : menh de where
- *-------------------------------------------------------------------
- * @editor   	    : 
- * @finished date	: 
- * @editing content	: 
- *-------------------------------------------------------------------
- */					
-private function get_where_string()
-   {
-		$str_result = ' WHERE view.nid is not null ';
-		if ($this->cname != '')
-			$str_result = $str_result . ' AND cname like "%' . $this->cname . '%" ';
-		if ($this->m_txtf_cemail != '')
-			$str_result .= ' AND cemail like "%' . $this->m_txtf_cemail . '%" ';
-		if ($this->m_cid != '')
-			$str_result .= ' AND cid like "%' . $this->m_cid . '%" ';    
-			
-		$str_result     .= 'AND (ctype = 1 or ctype=2 or ctype = 3 or ctype=4 or ctype = 5)';
-		return $str_result;
-	}
-function reset_pass()
-	{
-		if (isset($_POST['nid']))
-            $nid = $_POST['nid'];
-		
-			$new_pass = $this->randomPassword();
-			$data = array('cpassword' => md5($new_pass));
-			$this->db->where('nid', $nid);
-			$this->db->update('tmember', $data);
-			//$this->send_mail_get_pass($obj_user['cuser'], $cemail, $new_pass);
-			exit($new_pass);
-
-	}
-	function randomPassword() {
-		$alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890';
-		$pass = array(); //remember to declare $pass as an array
-		$alphaLength = strlen($alphabet) - 1; //put the length -1 in cache
-		for ($i = 0; $i < 8; $i++) {
-			$n = rand(0, $alphaLength);
-			$pass[] = $alphabet[$n];
+		{
+			$this->m_current_page = $this->m_total_page;
 		}
-		return implode($pass); //turn the array into a string
+		if ($this->m_current_page < 1)
+		{
+			$this->m_current_page = 1;
+		}
+
+		$this->m_orderby_clause = ' view.nid DESC ';
+		$this->m_obj_data_view = $this->member_model->get_listview(
+			$this->m_where_clause,
+			$this->m_orderby_clause,
+			$this->m_row_per_page,
+			$this->m_current_page,
+			$this->m_total_row
+		);
 	}
-// End do_city_listview class
-}	
-// End of file do_city_listview.php
-// Location: controllers/do_city_listview.php
+
+	private function do_business()
+	{
+		$base_cond = " WHERE view.nid > 0 ";
+		$data['stat_total']    = $this->member_model->get_count_listview($base_cond);
+		$data['stat_active']   = $this->member_model->get_count_listview($base_cond . " AND view.nstatus = 1 ");
+		$data['stat_inactive'] = $this->member_model->get_count_listview($base_cond . " AND view.nstatus = 0 ");
+
+		// Danh sách chi nhánh cho bộ lọc
+		$data['branches']      = $this->member_model->get_distinct_branches();
+
+		$data['event']              = $this->m_event;
+		$data['link_page']          = $this->m_link_page;
+		$data['data_view']          = $this->m_obj_data_view;
+		$data['total_row']          = $this->m_total_row;
+		$data['txt_total_page']     = $this->m_total_page;
+		$data['txt_current_page']   = $this->m_current_page;
+		$data['txt_row_per_page']   = $this->m_row_per_page;
+
+		// Bộ lọc inputs
+		$data['txtf_cname']         = $this->m_txtf_cname;
+		$data['txtf_cphone']        = $this->m_txtf_cphone;
+		$data['txtf_ccode']         = $this->m_txtf_ccode;
+		$data['cbof_cbranch']       = $this->m_cbof_cbranch;
+		$data['cbof_nstatus']       = $this->m_cbof_nstatus;
+
+		// Labels & buttons
+		$data['btn_filter']         = 'Lọc';
+		$data['btn_choose']         = 'Chọn';
+		$data['lbl_rows_per_page']  = 'Số dòng/trang';
+		$data['msg_confirm_before_delete'] = 'Bạn có chắc chắn muốn xóa các khách hàng đã chọn?';
+		$data['msg_invalid_before_delete'] = 'Vui lòng chọn ít nhất một khách hàng để xóa.';
+
+		$this->load->view('member_view/index', $data);
+	}
+
+	private function destroy_data()
+	{
+	}
+}

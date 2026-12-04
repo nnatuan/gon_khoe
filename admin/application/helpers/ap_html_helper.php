@@ -417,7 +417,10 @@ function Fget_menu_html($nid_user)
 			
 			// Xac dinh thong tin chuoi index tuong ung 
 			// Xac dinh danh sach menu thoa dieu kien mang id tuong ung.
-			$str_id_list = substr($str_id_list, 0, strlen(trim($str_id_list))-1);
+			$str_id_list = rtrim(trim($str_id_list), ',');
+			if (empty($str_id_list)) {
+				$str_id_list = '0';
+			}
 			
 			$sql_string = ' SELECT a.*, b.cfunction ';
 			$sql_string .= ' FROM  ';

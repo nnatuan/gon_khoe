@@ -43,7 +43,7 @@
                 <div class="col-sm-12">
                   <div class="card-box table-responsive">
 
-                    <div class="top-filter" style="">
+                    <div class="top-filter" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;">
                       <input name="btn_header_add" type="button" class="btn btn-primary" value="Thêm mới" 
                              onclick="js_SetSubmitButtonClick(this.form,'btn_add');" class="button"/>
                       
@@ -56,11 +56,11 @@
                     </div>
 
                     <!-- BẢNG DỮ LIỆU -->
-                    <div class="mgb15">
-                      <table id="datatable-members" class="table table-striped table-bordered table-hover" style="width:100%; font-size: 12.5px;">
+                    <div class="mgb15" style="overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px;border:1px solid #e5e7eb;">
+                      <table id="datatable-members" class="table table-striped table-bordered table-hover" style="width:100%;min-width:1250px;font-size:12.5px;margin-bottom:0;">
                         <thead>
                           <tr style="background: #f7f9fa; color: #2A3F54;">
-                            <th style="width:40px;text-align:center;">
+                            <th style="width:40px;min-width:40px;text-align:center;">
                               <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
                                 <span>#</span>
                                 <span>	
@@ -69,14 +69,14 @@
                                 </span>
                               </div>	
                             </th>
-                            <th style="width:110px;">Mã KH</th>
-                            <th style="min-width:180px;">Tên khách hàng</th>
-                            <th style="width:130px;">Số điện thoại</th>
-                            <th style="width:120px;text-align:center;">Giới tính</th>
-                            <th style="width:160px;">Chi nhánh</th>
-                            <th style="width:140px;text-align:center;">Ngày tham gia</th>
-                            <th style="width:115px;text-align:center;">Trạng thái</th>
-                            <th style="width:170px;text-align:center;white-space:nowrap;">Thao tác</th>
+                            <th style="width:110px;min-width:110px;white-space:nowrap;">Mã KH</th>
+                            <th style="min-width:200px;white-space:nowrap;">Tên khách hàng</th>
+                            <th style="width:130px;min-width:130px;white-space:nowrap;">Số điện thoại</th>
+                            <th style="width:120px;min-width:120px;text-align:center;white-space:nowrap;">Giới tính</th>
+                            <th style="width:160px;min-width:160px;white-space:nowrap;">Chi nhánh</th>
+                            <th style="width:140px;min-width:140px;text-align:center;white-space:nowrap;">Ngày tham gia</th>
+                            <th style="width:115px;min-width:115px;text-align:center;white-space:nowrap;">Trạng thái</th>
+                            <th style="width:190px;min-width:190px;text-align:center;white-space:nowrap;">Thao tác</th>
                           </tr>
                         </thead>
                         <tbody>

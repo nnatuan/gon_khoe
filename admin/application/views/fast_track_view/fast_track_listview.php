@@ -61,11 +61,11 @@
                       </div>
                       <input type="hidden" name="hidden_button" id="hidden_button"/>	
                     </div>
-                    <div class="mgb15">
-                      <table id="datatable-fasttrack" class="table table-striped table-bordered" style="width:100%; font-size: 12px;">
+                    <div class="mgb15" style="overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px;border:1px solid #e5e7eb;">
+                      <table id="datatable-fasttrack" class="table table-striped table-bordered" style="width:100%;min-width:1280px;font-size:12px;margin-bottom:0;">
                         <thead>
                           <tr style="background: #f7f9fa; color: #2A3F54;">
-                            <th style="width:40px;text-align:center;">
+                            <th style="width:40px;min-width:40px;text-align:center;">
                               <div style="display:flex;align-items:center;justify-content:center;gap:4px;">
                                 <span>#</span>
                                 <span>	
@@ -74,14 +74,14 @@
                                 </span>
                               </div>	
                             </th>
-                            <th style="width:115px;text-align:center;">Phân loại</th>
-                            <th style="width:140px;">Mã hồ sơ / Giờ gửi</th>
-                            <th style="width:160px;">Bệnh nhân</th>
-                            <th style="width:130px;">Thể trạng (BMI)</th>
-                            <th style="min-width:180px;">Cảnh báo &amp; Bệnh nền</th>
-                            <th style="width:130px;">Gói gợi ý</th>
-                            <th style="width:110px;text-align:center;">Trạng thái</th>
-                            <th style="width:90px;text-align:center;white-space:nowrap;">Thao tác</th>
+                            <th style="width:115px;min-width:115px;text-align:center;white-space:nowrap;">Phân loại</th>
+                            <th style="width:140px;min-width:140px;white-space:nowrap;">Mã hồ sơ / Giờ gửi</th>
+                            <th style="width:170px;min-width:170px;white-space:nowrap;">Bệnh nhân</th>
+                            <th style="width:130px;min-width:130px;white-space:nowrap;">Thể trạng (BMI)</th>
+                            <th style="min-width:200px;white-space:nowrap;">Cảnh báo &amp; Bệnh nền</th>
+                            <th style="width:130px;min-width:130px;white-space:nowrap;">Gói gợi ý</th>
+                            <th style="width:120px;min-width:120px;text-align:center;white-space:nowrap;">Trạng thái</th>
+                            <th style="width:130px;min-width:130px;text-align:center;white-space:nowrap;">Thao tác</th>
                           </tr>
                         </thead>
                         <tbody>

@@ -323,25 +323,103 @@ function Obj_get_material_product_list($nid = '')
 	}
 	
 	/*
-function Obj_get_cat_product_list($nid_material_products)
+function Obj_get_cat_package_list($nid_material_products = '')
 	{ 
 		$obj_helper =& get_instance(); 
 		$obj_helper->load->database();
-		$obj_helper->db->where('nid_material_products',$nid_material_products);
-		$obj_result 	= $obj_helper->db->get(Fget_ap_table('tcat_products')); 
-		$obj_results 	= $obj_result->result_array();
-		return 	$obj_results;
-	}
-	*/
-function Obj_get_cat_product_list($nid_material_products)
-	{ 
-		$obj_helper =& get_instance(); 
-		$obj_helper->load->database();
-		$obj_helper->db->where('nid_material_products',$nid_material_products);
-		$obj_result 	= $obj_helper->db->get(Fget_ap_table('tcat_products')); 
+		if ($nid_material_products != '') {
+			$obj_helper->db->where('nid_material_products',$nid_material_products);
+		}
+		$obj_result 	= $obj_helper->db->get(Fget_ap_table('tcat_package')); 
 		$obj_results 	= $obj_result->result_array();
 		return 	$obj_results;
 	}	
+
+function Obj_get_cat_product_list($nid_material_products = '')
+	{ 
+		$obj_helper =& get_instance(); 
+		$obj_helper->load->database();
+		$tbl = Fget_ap_table('tcat_product');
+		if (!$obj_helper->db->table_exists($tbl)) {
+			$tbl = Fget_ap_table('tcat_products');
+		}
+		if ($nid_material_products != '' && $obj_helper->db->field_exists('nid_material_products', $tbl)) {
+			$obj_helper->db->where('nid_material_products', $nid_material_products);
+		}
+		$obj_helper->db->order_by('ccat_products', 'ASC');
+		$obj_result 	= $obj_helper->db->get($tbl); 
+		$obj_results 	= $obj_result->result_array();
+		return 	$obj_results;
+	}
+
+if (!function_exists('get_cat_product_name')) {
+	function get_cat_product_name($nid)
+	{
+		if (empty($nid)) return '';
+		$obj_helper =& get_instance(); 
+		$obj_helper->load->database();
+		$tbl = Fget_ap_table('tcat_product');
+		if (!$obj_helper->db->table_exists($tbl)) {
+			$tbl = Fget_ap_table('tcat_products');
+		}
+		$obj_helper->db->select('ccat_products');
+		$obj_helper->db->where('nid', $nid);
+		$res = $obj_helper->db->get($tbl);
+		if ($res && $row = $res->row_array()) {
+			return $row['ccat_products'];
+		}
+		return '';
+	}
+}
+	*/
+function Obj_get_cat_package_list($nid_material_products = '')
+	{ 
+		$obj_helper =& get_instance(); 
+		$obj_helper->load->database();
+		if ($nid_material_products != '') {
+			$obj_helper->db->where('nid_material_products',$nid_material_products);
+		}
+		$obj_result 	= $obj_helper->db->get(Fget_ap_table('tcat_package')); 
+		$obj_results 	= $obj_result->result_array();
+		return 	$obj_results;
+	}	
+
+function Obj_get_cat_product_list($nid_material_products = '')
+	{ 
+		$obj_helper =& get_instance(); 
+		$obj_helper->load->database();
+		$tbl = Fget_ap_table('tcat_product');
+		if (!$obj_helper->db->table_exists($tbl)) {
+			$tbl = Fget_ap_table('tcat_products');
+		}
+		if ($nid_material_products != '' && $obj_helper->db->field_exists('nid_material_products', $tbl)) {
+			$obj_helper->db->where('nid_material_products', $nid_material_products);
+		}
+		$obj_helper->db->order_by('ccat_products', 'ASC');
+		$obj_result 	= $obj_helper->db->get($tbl); 
+		$obj_results 	= $obj_result->result_array();
+		return 	$obj_results;
+	}
+
+if (!function_exists('get_cat_product_name')) {
+	function get_cat_product_name($nid)
+	{
+		if (empty($nid)) return '';
+		$obj_helper =& get_instance(); 
+		$obj_helper->load->database();
+		$tbl = Fget_ap_table('tcat_product');
+		if (!$obj_helper->db->table_exists($tbl)) {
+			$tbl = Fget_ap_table('tcat_products');
+		}
+		$obj_helper->db->select('ccat_products');
+		$obj_helper->db->where('nid', $nid);
+		$res = $obj_helper->db->get($tbl);
+		if ($res && $row = $res->row_array()) {
+			return $row['ccat_products'];
+		}
+		return '';
+	}
+}	
 //function Obj_get_brand_product_list($nid_cat_products)
 function Obj_get_brand_product_list()
 	{ 
@@ -409,6 +487,24 @@ function get_news_byid($nid)
 		return $obj_result->row_array();
 
 	}
+function get_package_byid($nid)
+	{
+		$obj_helper =& get_instance(); 
+		$obj_helper->load->database();	
+		$str_query = ' SELECT * FROM '.Fget_ap_table('tpackage');
+		$str_query .= ' WHERE nid = '.$nid;			
+		$obj_result = $obj_helper->db->query($str_query);  
+		return $obj_result->row_array();
+	}
+function get_cat_package_byid($nid)
+	{
+		$obj_helper =& get_instance(); 
+		$obj_helper->load->database();	
+		$str_query = ' SELECT * FROM '.Fget_ap_table('tcat_package');
+		$str_query .= ' WHERE nid = '.$nid;			
+		$obj_result = $obj_helper->db->query($str_query);  
+		return $obj_result->row_array();
+	}
 function get_product_byid($nid)
 	{
 		$obj_helper =& get_instance(); 
@@ -423,7 +519,11 @@ function get_cat_product_byid($nid)
 	{
 		$obj_helper =& get_instance(); 
 		$obj_helper->load->database();	
-		$str_query = ' SELECT * FROM '.Fget_ap_table('tcat_products');
+		$tbl = Fget_ap_table('tcat_product');
+		if (!$obj_helper->db->table_exists($tbl)) {
+			$tbl = Fget_ap_table('tcat_products');
+		}
+		$str_query = ' SELECT * FROM '.$tbl;
 		$str_query .= ' WHERE nid = '.$nid;			
 		$obj_result = $obj_helper->db->query($str_query);  
 		return $obj_result->row_array();

@@ -21,6 +21,9 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button type="button" onclick="switchFromPlusToQuick()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 hover:bg-white border border-[#DCEAC7] text-[#0E3B54] text-[11px] font-bold transition cursor-pointer" title="Chuyển sang CHECK 5 phút (bản ngắn)">
+          <i class="fa-solid fa-repeat text-[10px] text-[#75A015]"></i> Bản ngắn 5 phút
+        </button>
         <span class="w-8 h-8 rounded-full bg-white/70 text-[#4A6B0A] grid place-items-center text-[14px]" title="Bảo mật hồ sơ sức khỏe Qcare">
           <i class="fa-solid fa-shield-halved"></i>
         </span>
@@ -656,14 +659,36 @@ function getCheckPlusIntakeId() {
 function getCheckPlusUtmSource() {
   try {
     var params = new URLSearchParams(window.location.search);
-    var utm = params.get('utm_source') || params.get('source') || '';
-    if (utm) {
-      sessionStorage.setItem('gx_utm_source', utm);
-      return utm;
-    }
+    var src = params.get('src') || params.get('utm_source') || params.get('source') || '';
+    var placement = params.get('placement') || '';
+    if (src) sessionStorage.setItem('gx_check_src', src);
+    if (placement) sessionStorage.setItem('gx_check_placement', placement);
+    var savedSrc = src || sessionStorage.getItem('gx_check_src') || '';
+    var savedPlacement = placement || sessionStorage.getItem('gx_check_placement') || '';
+    if (savedSrc && savedPlacement) return savedSrc + '|' + savedPlacement;
+    if (savedSrc) return savedSrc;
     return sessionStorage.getItem('gx_utm_source') || 'direct_website';
   } catch (e) {
     return 'direct_website';
+  }
+}
+
+function switchFromPlusToQuick() {
+  closeCheckPlusModal();
+  try {
+    var src = sessionStorage.getItem('gx_check_src') || '';
+    var placement = sessionStorage.getItem('gx_check_placement') || '';
+    var q = new URLSearchParams();
+    q.set('variant', 'quick');
+    if (src) q.set('src', src);
+    if (placement) q.set('placement', placement);
+    if (typeof window.switchCheckVariant === 'function') {
+      window.switchCheckVariant('quick');
+    } else {
+      window.location.href = '<?php echo base_url(); ?>check?' + q.toString();
+    }
+  } catch (e) {
+    window.location.href = '<?php echo base_url(); ?>check?variant=quick';
   }
 }
 
@@ -1240,7 +1265,8 @@ function renderCheckPlusResult(scrollToCard) {
   }
 
   if (pkgWrapEl && pkgListEl) {
-    if (res.triage_color === 'RED' || res.recommended_packages.length === 0) {
+    // Ca cảnh báo (RED / ORANGE) đi tới nhánh chuyên môn, KHÔNG hiện gợi ý mua gói
+    if (res.triage_color === 'RED' || res.triage_color === 'ORANGE' || res.recommended_packages.length === 0) {
       pkgWrapEl.classList.add('hidden');
       pkgListEl.innerHTML = '';
     } else {
@@ -1428,10 +1454,7 @@ function clearCheckPlusDeviceData() {
  */
 function goToPackagesFromCheckPlus() {
   closeCheckPlusModal();
-  var pkgSec = document.getElementById('cac-goi');
-  if (pkgSec) {
-    pkgSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  window.location.href = '<?php echo base_url(); ?>chuong-trinh';
 }
 
 /**

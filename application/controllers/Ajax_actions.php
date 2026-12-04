@@ -810,4 +810,148 @@ class ajax_actions extends CI_Controller
         echo json_encode(array('status' => 'ok'));
         exit();
     }
+
+    /**
+     * Đích nhận form 2: Đặt lịch trải nghiệm tại Điểm đối tác (Người phụ trách điểm)
+     * Chỉ lưu thông tin hành chính cần thiết (KHÔNG lưu dữ liệu sức khỏe)
+     * CHẶN TUYỆT ĐỐI ở backend nếu điểm chưa mở (draft/demo), tắt nhận hẹn, hoặc dịch vụ chưa nghiệm thu
+     */
+    function location_booking()
+    {
+        $slug    = isset($_POST['location_slug']) ? preg_replace('/[^a-zA-Z0-9\-_]/', '', strtolower(trim($_POST['location_slug']))) : '';
+        $service = isset($_POST['service_code']) ? preg_replace('/[^a-zA-Z0-9\-_]/', '', trim($_POST['service_code'])) : '';
+        $name    = isset($_POST['name']) ? trim($_POST['name']) : '';
+        $phone   = isset($_POST['phone']) ? trim($_POST['phone']) : '';
+        $date    = isset($_POST['preferred_date']) ? trim($_POST['preferred_date']) : '';
+        $slot    = isset($_POST['preferred_slot']) ? trim($_POST['preferred_slot']) : '';
+        $note    = isset($_POST['note']) ? trim($_POST['note']) : '';
+
+        if (empty($slug)) {
+            echo json_encode(array('status' => 'error', 'message' => 'Điểm trải nghiệm không hợp lệ.'));
+            exit();
+        }
+
+        // Kiểm tra trạng thái điểm trực tiếp trong CSDL (chặn đặt lịch tắt từ URL trực tiếp)
+        $this->db->select('*');
+        $this->db->from('tlocations');
+        $this->db->where('cslug', $slug);
+        $this->db->limit(1);
+        $q = $this->db->get();
+        if (!$q || $q->num_rows() === 0) {
+            echo json_encode(array('status' => 'error', 'message' => 'Không tìm thấy điểm đối tác này.'));
+            exit();
+        }
+        $loc = $q->row_array();
+        if ($loc['cstatus'] !== 'active' || intval($loc['nallow_booking']) !== 1) {
+            echo json_encode(array(
+                'status'  => 'error',
+                'message' => 'Điểm này hiện đang ở trạng thái minh họa hoặc chưa mở tiếp nhận lịch hẹn trực tuyến.'
+            ));
+            exit();
+        }
+
+        // Kiểm tra dịch vụ đã được duyệt/bật tại điểm chưa (chặn lịch thiết bị chưa nghiệm thu)
+        $services = !empty($loc['cservices_json']) ? json_decode($loc['cservices_json'], true) : array();
+        $service_valid = false;
+        if (is_array($services)) {
+            foreach ($services as $sv) {
+                if (isset($sv['code']) && $sv['code'] === $service && !empty($sv['enabled'])) {
+                    $service_valid = true;
+                    break;
+                }
+            }
+        }
+        if (!$service_valid) {
+            echo json_encode(array(
+                'status'  => 'error',
+                'message' => 'Dịch vụ trải nghiệm này hiện chưa được mở đặt lịch tại điểm.'
+            ));
+            exit();
+        }
+
+        if (empty($name) || mb_strlen($name, 'UTF-8') < 2) {
+            echo json_encode(array('status' => 'error', 'message' => 'Vui lòng nhập họ và tên liên hệ.'));
+            exit();
+        }
+        $clean_phone = preg_replace('/[^0-9]/', '', $phone);
+        if (strlen($clean_phone) < 9 || strlen($clean_phone) > 12) {
+            echo json_encode(array('status' => 'error', 'message' => 'Số điện thoại không hợp lệ (cần 9–11 chữ số).'));
+            exit();
+        }
+
+        $this->db->insert('tlocation_bookings', array(
+            'clocation_slug'  => $slug,
+            'cservice_code'   => $service,
+            'cfullname'       => $name,
+            'cphone'          => $clean_phone,
+            'cpreferred_date' => $date,
+            'cpreferred_slot' => $slot,
+            'cnote'           => $note,
+            'nstatus'         => 0,
+            'ddate01'         => date('Y-m-d H:i:s'),
+            'cip'             => isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''
+        ));
+
+        echo json_encode(array(
+            'status'  => 'success',
+            'message' => 'Đã ghi nhận yêu cầu đặt lịch trải nghiệm tại ' . $loc['cname'] . '. Người phụ trách điểm sẽ liên hệ xác nhận khung giờ với bạn!'
+        ));
+        exit();
+    }
+
+    /**
+     * Đích nhận form 3: Đăng ký Hợp tác B2B (Đội phát triển đối tác - KHÔNG hỏi dữ liệu sức khỏe)
+     */
+    function partner_inquiry()
+    {
+        $partner_type = isset($_POST['partner_type']) ? trim($_POST['partner_type']) : 'gym';
+        $brand_name   = isset($_POST['brand_name']) ? trim($_POST['brand_name']) : '';
+        $contact_name = isset($_POST['contact_name']) ? trim($_POST['contact_name']) : '';
+        $area         = isset($_POST['area']) ? trim($_POST['area']) : '';
+        $phone        = isset($_POST['phone']) ? trim($_POST['phone']) : '';
+        $email        = isset($_POST['email']) ? trim($_POST['email']) : '';
+        $note         = isset($_POST['note']) ? trim($_POST['note']) : '';
+
+        if (empty($brand_name) || empty($contact_name) || empty($area)) {
+            echo json_encode(array(
+                'status'  => 'error',
+                'message' => 'Vui lòng điền đầy đủ tên cơ sở, người liên hệ và khu vực.'
+            ));
+            exit();
+        }
+
+        $clean_phone = preg_replace('/[^0-9]/', '', $phone);
+        if (strlen($clean_phone) < 9 || strlen($clean_phone) > 12) {
+            echo json_encode(array(
+                'status'  => 'error',
+                'message' => 'Số điện thoại liên hệ không hợp lệ (cần 9–11 chữ số).'
+            ));
+            exit();
+        }
+
+        $allowed_types = array('gym', 'spa', 'studio', 'other');
+        if (!in_array($partner_type, $allowed_types)) {
+            $partner_type = 'other';
+        }
+
+        $this->db->insert('tpartner_leads', array(
+            'cpartner_type' => $partner_type,
+            'cbrand_name'   => $brand_name,
+            'ccontact_name' => $contact_name,
+            'carea'         => $area,
+            'cphone'        => $clean_phone,
+            'cemail'        => $email,
+            'cnote'         => $note,
+            'csource'       => 'hop_tac_page',
+            'nstatus'       => 0,
+            'ddate01'       => date('Y-m-d H:i:s'),
+            'cip'           => isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : ''
+        ));
+
+        echo json_encode(array(
+            'status'  => 'success',
+            'message' => "Cảm ơn {$contact_name}! Đội phát triển đối tác Gọn Khỏe đã tiếp nhận yêu cầu hợp tác từ {$brand_name} và sẽ liên hệ trao đổi trong 1 ngày làm việc."
+        ));
+        exit();
+    }
 }

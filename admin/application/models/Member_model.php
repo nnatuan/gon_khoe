@@ -176,7 +176,75 @@ function export_excel($report_name,$data)
  | DANH SACH CAC HAM DINH NGHIA THEM
  |====================================================================
  */
-	
-	
+	function get_distinct_branches()
+	{
+		$str_query = 'SELECT DISTINCT cbranch FROM ' . $this->m_table_name . ' WHERE cbranch IS NOT NULL AND cbranch != "" ORDER BY cbranch ASC';
+		$res = $this->db->query($str_query);
+		return $res ? $res->result_array() : array();
+	}
+
+	function get_orders_and_details_by_member($member_phone, $member_code = '', $member_code2 = '')
+	{
+		$tbl_order  = Fget_ap_table('torder');
+		$tbl_detail = Fget_ap_table('torder_detail');
+
+		$conds = array();
+		if (!empty($member_phone)) {
+			$clean_phone = preg_replace('/[^0-9]/', '', $member_phone);
+			$conds[] = "a.cphone = '" . $this->db->escape_str($member_phone) . "'";
+			if (!empty($clean_phone) && $clean_phone != $member_phone) {
+				$conds[] = "a.cphone LIKE '%" . $this->db->escape_like_str($clean_phone) . "%'";
+			}
+		}
+		if (!empty($member_code)) {
+			$conds[] = "a.cmember_code = '" . $this->db->escape_str($member_code) . "'";
+			$conds[] = "a.cmember_code2 = '" . $this->db->escape_str($member_code) . "'";
+		}
+		if (!empty($member_code2)) {
+			$conds[] = "a.cmember_code = '" . $this->db->escape_str($member_code2) . "'";
+			$conds[] = "a.cmember_code2 = '" . $this->db->escape_str($member_code2) . "'";
+		}
+
+		if (empty($conds)) {
+			return array(
+				'orders' => array(),
+				'details' => array(),
+				'total_spent' => 0,
+				'order_count' => 0,
+				'service_count' => 0
+			);
+		}
+
+		$where_sql = implode(' OR ', $conds);
+
+		// 1. Lấy danh sách đơn hàng
+		$sql_orders = "SELECT a.* FROM {$tbl_order} as a WHERE ({$where_sql}) ORDER BY a.dorder_date DESC, a.nid DESC";
+		$q_orders = $this->db->query($sql_orders);
+		$orders = $q_orders ? $q_orders->result_array() : array();
+
+		// 2. Lấy chi tiết dịch vụ/sản phẩm
+		$order_ids = array();
+		$total_spent = 0;
+		foreach ($orders as $ord) {
+			$order_ids[] = intval($ord['nid']);
+			$total_spent += floatval($ord['ftotal_amount']);
+		}
+
+		$details = array();
+		if (!empty($order_ids)) {
+			$ids_str = implode(',', $order_ids);
+			$sql_details = "SELECT d.* FROM {$tbl_detail} as d WHERE d.nid_order IN ({$ids_str}) ORDER BY d.dorder_date DESC, d.nid ASC";
+			$q_details = $this->db->query($sql_details);
+			$details = $q_details ? $q_details->result_array() : array();
+		}
+
+		return array(
+			'orders' => $orders,
+			'details' => $details,
+			'total_spent' => $total_spent,
+			'order_count' => count($orders),
+			'service_count' => count($details)
+		);
+	}
 
 }

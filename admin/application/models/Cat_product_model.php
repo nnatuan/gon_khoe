@@ -47,7 +47,10 @@ class cat_product_model extends CI_Model
 function __construct() 
 	{	
 		parent::__construct();
-		$this->m_table_name = Fget_ap_table('tcat_products');
+		$this->m_table_name = Fget_ap_table('tcat_product');
+		if (!$this->db->table_exists($this->m_table_name)) {
+			$this->m_table_name = Fget_ap_table('tcat_products');
+		}
 		$this->m_view_name 	= Vcat_product();
 	}
 	
